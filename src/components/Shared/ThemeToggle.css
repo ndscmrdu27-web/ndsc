@@ -1,65 +1,36 @@
-.ndsc-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--theme-toggle-border);
-  background: var(--theme-toggle-bg);
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.ndsc-theme-toggle__btn {
+.ndsc-theme-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
-  height: 30px;
-  padding: 0 0.55rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--theme-toggle-text);
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 500;
-  line-height: 1;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--theme-toggle-border);
+  background: var(--theme-toggle-bg);
+  color: var(--theme-toggle-active-text);
   cursor: pointer;
+  flex-shrink: 0;
   transition:
     background var(--transition-fast),
     color var(--transition-fast),
     border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    transform var(--transition-fast);
 }
 
-.ndsc-theme-toggle__btn:hover:not(.ndsc-theme-toggle__btn--active) {
-  color: var(--text-primary);
+.ndsc-theme-icon-btn:hover {
   background: var(--surface-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
 }
 
-.ndsc-theme-toggle__btn--active {
-  background: var(--theme-toggle-active-bg);
-  border-color: var(--theme-toggle-active-border);
-  color: var(--theme-toggle-active-text);
-  box-shadow: var(--theme-toggle-active-shadow);
+.ndsc-theme-icon-btn--compact {
+  width: 34px;
+  height: 34px;
 }
 
-.ndsc-theme-toggle--compact .ndsc-theme-toggle__btn {
-  width: 30px;
-  padding: 0;
-}
-
-.ndsc-theme-toggle--compact .ndsc-theme-toggle__label {
-  display: none;
-}
-
-@media (max-width: 1240px) {
-  .ndsc-theme-toggle__btn {
-    width: 30px;
-    padding: 0;
-  }
-
-  .ndsc-theme-toggle__label {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  .ndsc-theme-icon-btn:hover {
+    transform: none;
   }
 }

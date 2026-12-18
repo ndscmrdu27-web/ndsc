@@ -10,42 +10,21 @@ export function ThemeToggle({
   className?: string;
 }) {
   const { theme, setTheme } = useTheme();
+  const isDark = theme === 'dark';
+  const nextLabel = isDark ? 'Switch to Light theme' : 'Switch to Dark theme';
 
   return (
-    <div
-      className={`ndsc-theme-toggle ${
-        compact ? 'ndsc-theme-toggle--compact' : ''
+    <button
+      type="button"
+      className={`ndsc-theme-icon-btn ${
+        compact ? 'ndsc-theme-icon-btn--compact' : ''
       } ${className}`.trim()}
-      role="group"
-      aria-label="Theme switcher"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={nextLabel}
+      title={nextLabel}
+      aria-pressed={!isDark}
     >
-      <button
-        type="button"
-        className={`ndsc-theme-toggle__btn ${
-          theme === 'light' ? 'ndsc-theme-toggle__btn--active' : ''
-        }`}
-        onClick={() => setTheme('light')}
-        aria-pressed={theme === 'light'}
-        aria-label="Switch to Light theme"
-        title="Light theme"
-      >
-        <Sun size={14} aria-hidden="true" />
-        <span className="ndsc-theme-toggle__label">Light</span>
-      </button>
-
-      <button
-        type="button"
-        className={`ndsc-theme-toggle__btn ${
-          theme === 'dark' ? 'ndsc-theme-toggle__btn--active' : ''
-        }`}
-        onClick={() => setTheme('dark')}
-        aria-pressed={theme === 'dark'}
-        aria-label="Switch to Dark theme"
-        title="Dark theme"
-      >
-        <Moon size={14} aria-hidden="true" />
-        <span className="ndsc-theme-toggle__label">Dark</span>
-      </button>
-    </div>
+      {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+    </button>
   );
 }
