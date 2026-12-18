@@ -138,7 +138,7 @@ export function MemberProfilePage() {
               <img
                 src={user.avatarUrl}
                 alt={user.fullName || 'Member photograph'}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
               />
             ) : (
               <User size={30} color="var(--text-accent)" />
