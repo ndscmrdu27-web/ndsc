@@ -87,12 +87,6 @@ export interface AuthContextValue {
   signInMember: (email: string, password: string) => Promise<AuthResult>;
   signInAdmin: (email: string, password: string) => Promise<AuthResult>;
   registerMember: (input: RegisterMemberInput) => Promise<AuthResult>;
-  verifyEmailCode: (
-    email: string,
-    code: string,
-    profileDraft?: Partial<RegisterMemberInput>
-  ) => Promise<AuthResult>;
-  resendVerificationCode: (email: string) => Promise<AuthResult>;
   requestPasswordReset: (email: string) => Promise<AuthResult>;
   updatePassword: (newPassword: string) => Promise<AuthResult>;
   updateProfile: (payload: ProfileUpdatePayload) => Promise<AuthResult>;
