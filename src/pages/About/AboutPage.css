@@ -30,6 +30,7 @@
   border: 1px solid var(--border-subtle);
   background: var(--gradient-card-surface);
   color: var(--text-primary);
+  text-decoration: none;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition:
@@ -44,10 +45,15 @@
   box-shadow: var(--shadow-md), var(--shadow-glow-white);
 }
 
-.ndsc-about-icon-btn--active {
-  border-color: var(--border-strong);
-  background: var(--gradient-card-sheen);
-  box-shadow: var(--shadow-md), var(--shadow-glow-white);
+.ndsc-about-icon-btn--disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.ndsc-about-icon-btn--disabled:hover {
+  transform: none;
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-sm);
 }
 
 .ndsc-about-icon-badge {
@@ -71,39 +77,12 @@
 }
 
 .ndsc-about-icon-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   font-size: 0.82rem;
   color: var(--text-muted);
-}
-
-.ndsc-about-link-panel {
-  width: 100%;
-  max-width: 720px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
-  background: var(--gradient-card-surface);
-  padding: 1.25rem 1.4rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  box-shadow: var(--shadow-sm);
-}
-
-.ndsc-about-link-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 0;
-  flex: 1 1 260px;
-}
-
-.ndsc-about-link-url {
-  color: var(--text-accent);
-  font-size: 0.96rem;
-  font-weight: 500;
-  text-decoration: underline;
-  word-break: break-all;
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

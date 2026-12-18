@@ -644,7 +644,7 @@ export function AdminSettingsPage() {
       <Card interactive={false}>
         <h2 className="ndsc-card__title">About Page — Social Media &amp; Location Links</h2>
         <p className="ndsc-card__body" style={{ marginBottom: '0.5rem' }}>
-          Visitors on the About page click the LinkedIn, Instagram, or Location icons to reveal and open these links.
+          Visitors on the About page click the LinkedIn, Instagram, or Location icons to open these links directly.
         </p>
 
         {loading ? (

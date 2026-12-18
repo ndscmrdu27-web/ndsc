@@ -19,8 +19,6 @@ import { Card } from '../../components/Cards/Card';
 import { Button } from '../../components/Buttons/Button';
 import './AboutPage.css';
 
-type SocialChannel = 'linkedin' | 'instagram' | 'location';
-
 export function AboutPage() {
   const [links, setLinks] = useState<SocialLinksSettings>({
     linkedInUrl: '',
@@ -28,9 +26,6 @@ export function AboutPage() {
     locationUrl: '',
     locationLabel: '',
   });
-  const [selectedChannel, setSelectedChannel] = useState<SocialChannel | null>(
-    null
-  );
 
   const loadLinks = useCallback(async () => {
     const res = await siteSettingsService.getSocialLinks();
@@ -50,13 +45,7 @@ export function AboutPage() {
     );
   }, [loadLinks]);
 
-  const channels: Array<{
-    key: SocialChannel;
-    label: string;
-    url: string;
-    subtitle?: string;
-    icon: typeof Linkedin;
-  }> = [
+  const channels = [
     {
       key: 'linkedin',
       label: 'LinkedIn',
@@ -77,9 +66,6 @@ export function AboutPage() {
       icon: MapPin,
     },
   ];
-
-  const activeChannel =
-    channels.find((ch) => ch.key === selectedChannel) ?? null;
 
   return (
     <>
@@ -140,76 +126,51 @@ export function AboutPage() {
 
       <SectionContainer
         title="Connect & Location"
-        subtitle="Click an icon below to view and open our official social links or campus location."
+        subtitle="Click an icon below to open our official social page or campus location."
       >
         <div className="ndsc-about-connect">
           <div className="ndsc-about-icons">
             {channels.map((ch) => {
               const Icon = ch.icon;
-              const isSelected = selectedChannel === ch.key;
+              if (ch.url) {
+                return (
+                  <a
+                    key={ch.key}
+                    href={ch.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ndsc-about-icon-btn"
+                    aria-label={`Open ${ch.label}${ch.subtitle ? ` (${ch.subtitle})` : ''}`}
+                  >
+                    <span className="ndsc-about-icon-badge" aria-hidden="true">
+                      <Icon size={38} />
+                    </span>
+                    <span className="ndsc-about-icon-label">{ch.label}</span>
+                    <span className="ndsc-about-icon-hint">
+                      {ch.subtitle || `Open ${ch.label}`}{' '}
+                      <ExternalLink size={12} aria-hidden="true" />
+                    </span>
+                  </a>
+                );
+              }
+
               return (
-                <button
+                <div
                   key={ch.key}
-                  type="button"
-                  className={`ndsc-about-icon-btn ${
-                    isSelected ? 'ndsc-about-icon-btn--active' : ''
-                  }`}
-                  onClick={() =>
-                    setSelectedChannel((prev) =>
-                      prev === ch.key ? null : ch.key
-                    )
-                  }
-                  aria-pressed={isSelected}
+                  className="ndsc-about-icon-btn ndsc-about-icon-btn--disabled"
+                  aria-disabled="true"
                 >
                   <span className="ndsc-about-icon-badge" aria-hidden="true">
                     <Icon size={38} />
                   </span>
                   <span className="ndsc-about-icon-label">{ch.label}</span>
                   <span className="ndsc-about-icon-hint">
-                    {isSelected ? 'Hide link' : 'Click to view link'}
+                    {ch.subtitle || 'Link not set yet'}
                   </span>
-                </button>
+                </div>
               );
             })}
           </div>
-
-          {activeChannel && (
-            <div className="ndsc-about-link-panel" role="region" aria-label={`${activeChannel.label} link`}>
-              <div className="ndsc-about-link-info">
-                <strong style={{ color: 'var(--text-primary)', fontSize: '1.02rem' }}>
-                  {activeChannel.label}
-                  {activeChannel.subtitle ? ` — ${activeChannel.subtitle}` : ''}
-                </strong>
-                {activeChannel.url ? (
-                  <a
-                    href={activeChannel.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ndsc-about-link-url"
-                  >
-                    {activeChannel.url}
-                  </a>
-                ) : (
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-                    Link not configured yet by NDSC Admin.
-                  </span>
-                )}
-              </div>
-
-              {activeChannel.url && (
-                <Button
-                  href={activeChannel.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="white"
-                  size="sm"
-                  iconRight={<ExternalLink size={15} />}
-                >
-                  Open {activeChannel.label}
-                </Button>
-              )}
-            </div>
-          )}
         </div>
       </SectionContainer>
     </>
