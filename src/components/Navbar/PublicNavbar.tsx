@@ -26,8 +26,25 @@ export function PublicNavbar() {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileOpen]);
+
   return (
-    <header className="ndsc-navbar">
+    <>
+      <header className="ndsc-navbar">
       <div className="ndsc-container ndsc-navbar__inner">
         {/* Left Zone: NDSC Logo + Name */}
         <Link
@@ -95,13 +112,16 @@ export function PublicNavbar() {
         </div>
       </div>
 
+      </header>
+
       {mobileOpen && (
-        <div className="ndsc-mobile-drawer" role="dialog" aria-label="Mobile navigation">
+        <div className="ndsc-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
           {PUBLIC_NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
+              onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 `ndsc-mobile-drawer__link ${isActive ? 'ndsc-mobile-drawer__link--active' : ''
                 }`
@@ -119,24 +139,33 @@ export function PublicNavbar() {
                 to={user.role === 'admin' ? '/admin' : '/member/dashboard'}
                 variant="white"
                 fullWidth
+                onClick={() => setMobileOpen(false)}
               >
                 {user.role === 'admin' ? 'Admin Portal' : 'Member Portal'}
               </Button>
               <Button
                 variant="outline-light"
                 fullWidth
-                onClick={() => void signOut()}
+                onClick={() => {
+                  setMobileOpen(false);
+                  void signOut();
+                }}
               >
                 Logout
               </Button>
             </div>
           ) : (
-            <Button to="/login" variant="white" fullWidth>
+            <Button
+              to="/login"
+              variant="white"
+              fullWidth
+              onClick={() => setMobileOpen(false)}
+            >
               Login
             </Button>
           )}
         </div>
       )}
-    </header>
+    </>
   );
 }
