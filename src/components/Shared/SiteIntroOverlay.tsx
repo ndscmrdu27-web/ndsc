@@ -218,7 +218,6 @@ export function SiteIntroOverlay() {
         </div>
 
         <div className="ndsc-intro__copy">
-          <p className="ndsc-intro__kicker">NDSC</p>
           <h1 className="ndsc-intro__title">NOVA DATASCIENCE COMMUNITY</h1>
           <p className="ndsc-intro__tagline">
             Learn &middot; Collaborate &middot; Build
