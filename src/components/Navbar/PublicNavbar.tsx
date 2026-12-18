@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { ChevronRight, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { BrandLogo } from '../Shared/BrandLogo';
 import { ThemeToggle } from '../Shared/ThemeToggle';
@@ -35,10 +36,17 @@ export function PublicNavbar() {
         setMobileOpen(false);
       }
     };
+    const handleResize = () => {
+      if (window.innerWidth > 1140) {
+        setMobileOpen(false);
+      }
+    };
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
     };
   }, [mobileOpen]);
 
@@ -114,58 +122,90 @@ export function PublicNavbar() {
 
       </header>
 
-      {mobileOpen && (
-        <div className="ndsc-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
-          {PUBLIC_NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `ndsc-mobile-drawer__link ${isActive ? 'ndsc-mobile-drawer__link--active' : ''
-                }`
-              }
+      {mobileOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="ndsc-mobile-popup-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            onClick={() => setMobileOpen(false)}
+          >
+            <div
+              className="ndsc-mobile-popup"
+              onClick={(e) => e.stopPropagation()}
             >
-              {item.label}
-            </NavLink>
-          ))}
+              <div className="ndsc-mobile-popup__header">
+                <span className="ndsc-mobile-popup__title">Menu</span>
+                <button
+                  type="button"
+                  className="ndsc-mobile-popup__close"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation menu"
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
-          <div className="ndsc-mobile-drawer__divider" />
+              <nav className="ndsc-mobile-popup__nav" aria-label="Mobile pages">
+                {PUBLIC_NAV_ITEMS.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `ndsc-mobile-popup__link ${
+                        isActive ? 'ndsc-mobile-popup__link--active' : ''
+                      }`
+                    }
+                  >
+                    <span>{item.label}</span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </NavLink>
+                ))}
+              </nav>
 
-          {isAuthenticated && user ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <Button
-                to={user.role === 'admin' ? '/admin' : '/member/dashboard'}
-                variant="white"
-                fullWidth
-                onClick={() => setMobileOpen(false)}
-              >
-                {user.role === 'admin' ? 'Admin Portal' : 'Member Portal'}
-              </Button>
-              <Button
-                variant="outline-light"
-                fullWidth
-                onClick={() => {
-                  setMobileOpen(false);
-                  void signOut();
-                }}
-              >
-                Logout
-              </Button>
+              <div className="ndsc-mobile-popup__divider" />
+
+              <div className="ndsc-mobile-popup__actions">
+                {isAuthenticated && user ? (
+                  <>
+                    <Button
+                      to={user.role === 'admin' ? '/admin' : '/member/dashboard'}
+                      variant="white"
+                      fullWidth
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {user.role === 'admin' ? 'Admin Portal' : 'Member Portal'}
+                    </Button>
+                    <Button
+                      variant="outline-light"
+                      fullWidth
+                      onClick={() => {
+                        setMobileOpen(false);
+                        void signOut();
+                      }}
+                    >
+                      Logout
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    to="/login"
+                    variant="white"
+                    fullWidth
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Login
+                  </Button>
+                )}
+              </div>
             </div>
-          ) : (
-            <Button
-              to="/login"
-              variant="white"
-              fullWidth
-              onClick={() => setMobileOpen(false)}
-            >
-              Login
-            </Button>
-          )}
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }
