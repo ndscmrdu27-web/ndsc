@@ -175,3 +175,17 @@
   color: var(--text-strong-accent);
   text-decoration: underline;
 }
+
+@media (max-width: 640px) {
+  .ndsc-auth-page {
+    padding: 4.5rem 0.85rem 1.75rem;
+  }
+
+  .ndsc-auth-panel {
+    padding: 1.35rem 1.1rem;
+  }
+
+  .ndsc-auth-row {
+    flex-wrap: wrap;
+  }
+}

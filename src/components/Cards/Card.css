@@ -78,6 +78,12 @@
   gap: 0.65rem;
 }
 
+@media (max-width: 560px) {
+  .ndsc-card {
+    padding: 1.15rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ndsc-card--interactive:hover {
     transform: none;

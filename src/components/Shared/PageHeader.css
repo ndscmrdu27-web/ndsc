@@ -40,3 +40,13 @@
   gap: 0.75rem;
   margin-top: 0.5rem;
 }
+
+@media (max-width: 560px) {
+  .ndsc-page-header__actions {
+    width: 100%;
+  }
+
+  .ndsc-page-header__actions > * {
+    flex: 1 1 100%;
+  }
+}

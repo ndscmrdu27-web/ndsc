@@ -133,6 +133,21 @@
   justify-content: flex-start;
 }
 
+@media (max-width: 560px) {
+  .ndsc-program-card {
+    min-height: 430px;
+  }
+
+  .ndsc-program-card__media {
+    flex: 0 0 47%;
+    height: 47%;
+  }
+
+  .ndsc-program-card__body {
+    padding: 0.78rem 0.95rem 0.85rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ndsc-program-card:hover {
     transform: none;

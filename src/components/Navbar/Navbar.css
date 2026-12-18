@@ -20,6 +20,7 @@
   justify-self: start;
   display: inline-flex;
   align-items: center;
+  min-width: 0;
 }
 
 .ndsc-navbar__links {
@@ -57,6 +58,7 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  flex-shrink: 0;
 }
 
 .ndsc-navbar__actions {
@@ -128,5 +130,9 @@
 
   .ndsc-navbar__menu-btn {
     display: inline-flex;
+  }
+
+  .ndsc-mobile-drawer {
+    padding-bottom: 2rem;
   }
 }

@@ -116,4 +116,9 @@
   .ndsc-members-slide__grid--partial > .ndsc-profile-card {
     width: 100%;
   }
+
+  .ndsc-members-scroll-btn {
+    width: 38px;
+    height: 38px;
+  }
 }

@@ -3,12 +3,14 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  max-width: 100%;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-weight: 500;
   letter-spacing: 0.02em;
-  line-height: 1;
+  line-height: 1.15;
+  text-align: center;
   cursor: pointer;
   white-space: nowrap;
   transition:
@@ -17,6 +19,10 @@
     color var(--transition-fast),
     box-shadow var(--transition-fast),
     transform var(--transition-fast);
+}
+
+.ndsc-btn > svg {
+  flex-shrink: 0;
 }
 
 .ndsc-btn:active:not(:disabled) {
@@ -30,20 +36,20 @@
 
 /* Sizes */
 .ndsc-btn--sm {
-  height: 36px;
-  padding: 0 0.95rem;
+  min-height: 36px;
+  padding: 0.35rem 0.95rem;
   font-size: 0.9rem;
 }
 
 .ndsc-btn--md {
-  height: 42px;
-  padding: 0 1.25rem;
+  min-height: 42px;
+  padding: 0.45rem 1.25rem;
   font-size: 0.96rem;
 }
 
 .ndsc-btn--lg {
-  height: 46px;
-  padding: 0 1.45rem;
+  min-height: 46px;
+  padding: 0.5rem 1.45rem;
   font-size: 1.02rem;
 }
 
@@ -112,4 +118,28 @@
 
 .ndsc-btn--full {
   width: 100%;
+}
+
+@media (max-width: 640px) {
+  .ndsc-btn {
+    white-space: normal;
+  }
+
+  .ndsc-btn--sm {
+    min-height: 36px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.88rem;
+  }
+
+  .ndsc-btn--md {
+    min-height: 42px;
+    padding: 0.5rem 1.05rem;
+    font-size: 0.94rem;
+  }
+
+  .ndsc-btn--lg {
+    min-height: 44px;
+    padding: 0.55rem 1.2rem;
+    font-size: 0.98rem;
+  }
 }

@@ -63,9 +63,22 @@
 
 .ndsc-modal__footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.65rem;
   padding: 1rem 1.35rem;
   border-top: 1px solid var(--border-subtle);
   background: var(--surface-modal-footer);
+}
+
+@media (max-width: 560px) {
+  .ndsc-modal-backdrop {
+    padding: 0.65rem;
+  }
+
+  .ndsc-modal__header,
+  .ndsc-modal__body,
+  .ndsc-modal__footer {
+    padding: 0.95rem 1rem;
+  }
 }

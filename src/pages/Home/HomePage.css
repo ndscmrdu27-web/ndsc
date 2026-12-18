@@ -28,7 +28,7 @@
 }
 
 .ndsc-hero__title {
-  font-size: clamp(1.85rem, 3.6vw, 2.85rem);
+  font-size: clamp(1.32rem, 3.6vw, 2.85rem);
   font-weight: 700;
   line-height: 1.18;
   letter-spacing: 0.015em;
@@ -143,12 +143,44 @@
 }
 
 @media (max-width: 900px) {
+  .ndsc-hero {
+    padding: 2.25rem 0 2.75rem;
+  }
+
   .ndsc-hero__grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .ndsc-hero__inner {
+    align-items: center;
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  .ndsc-hero__actions {
+    justify-content: center;
+    width: 100%;
   }
 
   .ndsc-hero__visual {
-    padding-top: 0.5rem;
+    padding-top: 0.25rem;
+  }
+
+  .ndsc-logo-stage {
+    width: clamp(205px, 55vw, 280px);
+    height: clamp(205px, 55vw, 280px);
+  }
+}
+
+@media (max-width: 480px) {
+  .ndsc-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ndsc-hero__actions > * {
+    width: 100%;
   }
 }
 

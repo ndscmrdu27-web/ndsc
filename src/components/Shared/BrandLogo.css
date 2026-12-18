@@ -2,6 +2,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
+  min-width: 0;
+  max-width: 100%;
   user-select: none;
 }
 
@@ -15,6 +17,7 @@
 .ndsc-brand-logo__text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: 1.2;
 }
 
@@ -43,4 +46,20 @@
 
 .ndsc-brand-logo--lg {
   --logo-height: 48px;
+}
+
+@media (max-width: 520px) {
+  .ndsc-brand-logo {
+    gap: 0.45rem;
+  }
+
+  .ndsc-brand-logo--sm {
+    --logo-height: 26px;
+  }
+
+  .ndsc-brand-logo__title {
+    white-space: normal;
+    line-height: 1.15;
+    font-size: clamp(0.62rem, 2.7vw, 0.76rem);
+  }
 }

@@ -94,3 +94,19 @@
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+
+@media (max-width: 640px) {
+  .ndsc-readonly-banner {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .ndsc-readonly-avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 1.3rem;
+  }
+
+  .ndsc-readonly-tabs {
+    gap: 0.4rem;
+  }
+}

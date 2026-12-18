@@ -116,6 +116,7 @@
 .ndsc-admin-table-wrap {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--admin-card-border);
   border-radius: var(--radius-md);
   background: var(--admin-card-bg);
@@ -123,6 +124,7 @@
 
 .ndsc-admin-table {
   width: 100%;
+  min-width: 620px;
   border-collapse: collapse;
   font-size: 0.9rem;
   text-align: left;
@@ -258,12 +260,16 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .ndsc-portal-topbar__title {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ndsc-portal-shell--admin .ndsc-portal-topbar__title {
@@ -276,6 +282,15 @@
   gap: 0.65rem;
   font-size: 0.875rem;
   color: var(--text-secondary);
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.ndsc-portal-topbar__user > span:not(.ndsc-badge) {
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ndsc-portal-shell--admin .ndsc-portal-topbar__user {
@@ -384,8 +399,29 @@
   }
 }
 
+@media (max-width: 640px) {
+  .ndsc-portal-content {
+    padding: 1.15rem 0.85rem 2rem;
+  }
+
+  .ndsc-portal-topbar {
+    gap: 0.55rem;
+    padding-inline: 0.75rem;
+  }
+
+  .ndsc-portal-topbar__user > span:not(.ndsc-badge) {
+    max-width: 105px;
+  }
+}
+
 @media (max-width: 560px) {
   .ndsc-portal-topbar__user .ndsc-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .ndsc-portal-topbar__user > span:not(.ndsc-badge) {
     display: none;
   }
 }
