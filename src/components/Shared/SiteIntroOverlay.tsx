@@ -5,6 +5,26 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from '../Buttons/Button';
 import './SiteIntroOverlay.css';
 
+const INTRO_SEEN_KEY = 'ndsc_site_intro_seen_v1';
+
+function hasSeenSiteIntro(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(INTRO_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markSiteIntroSeen(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(INTRO_SEEN_KEY, '1');
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
 const INTRO_STARS = [
   { left: '12%', top: '24%', delay: '0.15s', duration: '1.5s', size: 4 },
   { left: '19%', top: '68%', delay: '0.25s', duration: '1.6s', size: 3 },
@@ -35,10 +55,11 @@ const CONSTELLATION_NODES = [
 
 export function SiteIntroOverlay() {
   const { welcomeOverlay } = useAuth();
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => !hasSeenSiteIntro());
   const [exiting, setExiting] = useState(false);
 
   const handleEnter = useCallback(() => {
+    markSiteIntroSeen();
     setExiting((prev) => {
       if (prev) return prev;
       window.setTimeout(() => setVisible(false), 520);

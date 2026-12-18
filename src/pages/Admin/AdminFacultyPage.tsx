@@ -13,7 +13,6 @@ import {
   Upload,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { removePersonBackground } from '../../lib/personCutout';
 import { readImageFileAsDataUrl } from '../../lib/storageUpload';
 import { subscribeSyncTopics } from '../../lib/syncBus';
 import {
@@ -47,8 +46,6 @@ export function AdminFacultyPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [processingPhoto, setProcessingPhoto] = useState(false);
-  const [autoCutout, setAutoCutout] = useState(true);
-  const [rawOriginalPhotoUrl, setRawOriginalPhotoUrl] = useState('');
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
@@ -103,7 +100,6 @@ export function AdminFacultyPage() {
       department: openSlot?.department ?? 'Department of Data Science',
       displayOrder: openSlot?.displayOrder ?? leaders.length + 1,
     });
-    setRawOriginalPhotoUrl('');
     setShowForm(true);
     setError('');
     setFeedback('');
@@ -124,7 +120,6 @@ export function AdminFacultyPage() {
       displayOrder: leader.displayOrder ?? 1,
       status: leader.status ?? 'published',
     });
-    setRawOriginalPhotoUrl('');
     setShowForm(true);
     setError('');
     setFeedback('');
@@ -133,29 +128,12 @@ export function AdminFacultyPage() {
   const handlePhotoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
     setError('');
     setFeedback('');
     setProcessingPhoto(true);
 
     const origRes = await readImageFileAsDataUrl(file);
-    if (origRes.ok) {
-      setRawOriginalPhotoUrl(origRes.dataUrl);
-    } else {
-      setRawOriginalPhotoUrl('');
-    }
-
-    if (autoCutout) {
-      const cutoutRes = await removePersonBackground(file);
-      setProcessingPhoto(false);
-      if (!cutoutRes.ok) {
-        setError(cutoutRes.error);
-        return;
-      }
-      setForm((prev) => ({ ...prev, photoUrl: cutoutRes.dataUrl }));
-      setFeedback('Background removed and person cutout created cleanly.');
-      return;
-    }
-
     setProcessingPhoto(false);
     if (!origRes.ok) {
       setError(origRes.error);
@@ -470,7 +448,7 @@ export function AdminFacultyPage() {
                 >
                   <Upload size={14} />
                   <span>
-                    {processingPhoto ? 'Processing Cutout...' : 'Upload Photo'}
+                    {processingPhoto ? 'Loading Photo...' : 'Upload Photo'}
                   </span>
                 </label>
                 <input
@@ -481,40 +459,11 @@ export function AdminFacultyPage() {
                   disabled={processingPhoto}
                   style={{ display: 'none' }}
                 />
-                <label
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                    fontSize: '0.84rem',
-                    color: 'var(--admin-text-secondary)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={autoCutout}
-                    onChange={(e) => setAutoCutout(e.target.checked)}
-                  />
-                  Auto-remove background (person cutout)
-                </label>
-                {rawOriginalPhotoUrl && rawOriginalPhotoUrl !== form.photoUrl && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      setForm((prev) => ({ ...prev, photoUrl: rawOriginalPhotoUrl }))
-                    }
-                  >
-                    Use Original
-                  </Button>
-                )}
                 {form.photoUrl && (
                   <Button
                     size="sm"
                     variant="secondary"
                     onClick={() => {
-                      setRawOriginalPhotoUrl('');
                       setForm((prev) => ({ ...prev, photoUrl: '' }));
                     }}
                   >

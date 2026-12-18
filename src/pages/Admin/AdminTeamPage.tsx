@@ -18,7 +18,6 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { removePersonBackground } from '../../lib/personCutout';
 import { readImageFileAsDataUrl } from '../../lib/storageUpload';
 import { subscribeSyncTopics } from '../../lib/syncBus';
 import { adminService, type AdminMemberRecord } from '../../services/adminService';
@@ -70,11 +69,8 @@ export function AdminTeamPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [processingPhoto, setProcessingPhoto] = useState(false);
-  const [autoCutout, setAutoCutout] = useState(true);
-  const [rawOriginalPhotoUrl, setRawOriginalPhotoUrl] = useState('');
-  const [cutoutPhotoUrl, setCutoutPhotoUrl] = useState('');
   const [showPhotoEditor, setShowPhotoEditor] = useState(false);
-  const [editorUsingCutout, setEditorUsingCutout] = useState(true);
+  const [editorUsingCutout, setEditorUsingCutout] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
@@ -156,9 +152,8 @@ export function AdminTeamPage() {
       designationOrder:
         openPlaceholder?.designationOrder ?? members.length + 1,
     });
-    setRawOriginalPhotoUrl('');
-    setCutoutPhotoUrl('');
     setShowPhotoEditor(false);
+    setEditorUsingCutout(false);
     setShowForm(true);
     setError('');
     setFeedback('');
@@ -186,9 +181,8 @@ export function AdminTeamPage() {
       designationOrder: member.designationOrder ?? 1,
       status: member.status ?? 'published',
     });
-    setRawOriginalPhotoUrl('');
-    setCutoutPhotoUrl('');
     setShowPhotoEditor(false);
+    setEditorUsingCutout(false);
     setShowForm(true);
     setError('');
     setFeedback('');
@@ -203,33 +197,12 @@ export function AdminTeamPage() {
     setProcessingPhoto(true);
 
     const origRes = await readImageFileAsDataUrl(file);
-    if (origRes.ok) {
-      setRawOriginalPhotoUrl(origRes.dataUrl);
-    } else {
-      setRawOriginalPhotoUrl('');
-    }
-
-    if (autoCutout) {
-      const cutoutRes = await removePersonBackground(file);
-      setProcessingPhoto(false);
-      if (!cutoutRes.ok) {
-        setError(cutoutRes.error);
-        return;
-      }
-      setCutoutPhotoUrl(cutoutRes.dataUrl);
-      setForm((prev) => ({ ...prev, photoUrl: cutoutRes.dataUrl }));
-      setEditorUsingCutout(true);
-      setShowPhotoEditor(true);
-      setFeedback('Background removed. Crop or adjust your cutout and check the public card preview.');
-      return;
-    }
-
     setProcessingPhoto(false);
     if (!origRes.ok) {
       setError(origRes.error);
       return;
     }
-    setCutoutPhotoUrl('');
+
     setForm((prev) => ({ ...prev, photoUrl: origRes.dataUrl }));
     setEditorUsingCutout(false);
     setShowPhotoEditor(true);
@@ -725,7 +698,7 @@ export function AdminTeamPage() {
                 >
                   <Upload size={14} />
                   <span>
-                    {processingPhoto ? 'Processing Cutout...' : 'Upload Photo'}
+                    {processingPhoto ? 'Loading Photo...' : 'Upload Photo'}
                   </span>
                 </label>
                 <input
@@ -736,23 +709,6 @@ export function AdminTeamPage() {
                   disabled={processingPhoto}
                   style={{ display: 'none' }}
                 />
-                <label
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                    fontSize: '0.84rem',
-                    color: 'var(--admin-text-secondary)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={autoCutout}
-                    onChange={(e) => setAutoCutout(e.target.checked)}
-                  />
-                  Auto-remove background (person cutout)
-                </label>
                 {form.photoUrl && (
                   <Button
                     size="sm"
@@ -770,24 +726,11 @@ export function AdminTeamPage() {
                     Crop &amp; Adjust Photo
                   </Button>
                 )}
-                {rawOriginalPhotoUrl && rawOriginalPhotoUrl !== form.photoUrl && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      setForm((prev) => ({ ...prev, photoUrl: rawOriginalPhotoUrl }))
-                    }
-                  >
-                    Use Original
-                  </Button>
-                )}
                 {form.photoUrl && (
                   <Button
                     size="sm"
                     variant="secondary"
                     onClick={() => {
-                      setRawOriginalPhotoUrl('');
-                      setCutoutPhotoUrl('');
                       setShowPhotoEditor(false);
                       setForm((prev) => ({ ...prev, photoUrl: '' }));
                     }}
@@ -1180,12 +1123,7 @@ export function AdminTeamPage() {
 
       <TeamPhotoEditorModal
         open={showPhotoEditor}
-        sourceUrl={
-          (editorUsingCutout
-            ? cutoutPhotoUrl || form.photoUrl
-            : rawOriginalPhotoUrl || form.photoUrl) ?? ''
-        }
-        originalUrl={rawOriginalPhotoUrl || undefined}
+        sourceUrl={form.photoUrl ?? ''}
         isCutout={editorUsingCutout}
         cardMeta={{
           fullName: form.fullName,
@@ -1196,11 +1134,6 @@ export function AdminTeamPage() {
           bio: form.bio,
         }}
         onClose={() => setShowPhotoEditor(false)}
-        onToggleSourceCutout={
-          cutoutPhotoUrl && rawOriginalPhotoUrl
-            ? (useCutout) => setEditorUsingCutout(useCutout)
-            : undefined
-        }
         onApply={(editedDataUrl, usedCutout) => {
           setForm((prev) => ({ ...prev, photoUrl: editedDataUrl }));
           setEditorUsingCutout(usedCutout);

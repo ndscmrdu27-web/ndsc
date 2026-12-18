@@ -64,14 +64,6 @@ const DEFAULT_ADJUST: AdjustState = {
   saturate: 100,
 };
 
-function isTransparentFormat(url: string): boolean {
-  return (
-    url.startsWith('data:image/webp') ||
-    url.startsWith('data:image/png') ||
-    /\.webp($|\?|#)|\.png($|\?|#)|#cutout/i.test(url)
-  );
-}
-
 export function TeamPhotoEditorModal({
   open,
   sourceUrl,
@@ -193,7 +185,7 @@ export function TeamPhotoEditorModal({
     const ratio = ASPECT_RATIO_MAP[aspect];
     const stageW = 480;
     const stageH = Math.round(stageW / ratio);
-    const transparent = isCutout || isTransparentFormat(sourceUrl);
+    const transparent = isCutout;
 
     drawIntoCanvas(stageCanvasRef.current, loadedImage, stageW, stageH, transparent);
 
@@ -262,7 +254,7 @@ export function TeamPhotoEditorModal({
     const ratio = ASPECT_RATIO_MAP[aspect];
     const exportW = 560;
     const exportH = Math.round(exportW / ratio);
-    const transparent = isCutout || isTransparentFormat(sourceUrl);
+    const transparent = isCutout;
     drawIntoCanvas(exportCanvas, loadedImage, exportW, exportH, transparent);
 
     try {
