@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   ClipboardCheck,
+  Crop,
   DatabaseZap,
   EyeOff,
   Link2,
@@ -35,6 +36,8 @@ import type {
 } from '../../types/community';
 import { Button } from '../../components/Buttons/Button';
 import { Card } from '../../components/Cards/Card';
+import { ProfileCard } from '../../components/Cards/ProfileCard';
+import { TeamPhotoEditorModal } from '../../components/Admin/TeamPhotoEditorModal';
 import { EmptyState, LoadingState } from '../../components/Shared/StatusStates';
 
 const OFFICIAL_ROLES = Object.keys(OFFICIAL_ROLE_GROUP_MAP);
@@ -69,6 +72,9 @@ export function AdminTeamPage() {
   const [processingPhoto, setProcessingPhoto] = useState(false);
   const [autoCutout, setAutoCutout] = useState(true);
   const [rawOriginalPhotoUrl, setRawOriginalPhotoUrl] = useState('');
+  const [cutoutPhotoUrl, setCutoutPhotoUrl] = useState('');
+  const [showPhotoEditor, setShowPhotoEditor] = useState(false);
+  const [editorUsingCutout, setEditorUsingCutout] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
@@ -151,6 +157,8 @@ export function AdminTeamPage() {
         openPlaceholder?.designationOrder ?? members.length + 1,
     });
     setRawOriginalPhotoUrl('');
+    setCutoutPhotoUrl('');
+    setShowPhotoEditor(false);
     setShowForm(true);
     setError('');
     setFeedback('');
@@ -179,6 +187,8 @@ export function AdminTeamPage() {
       status: member.status ?? 'published',
     });
     setRawOriginalPhotoUrl('');
+    setCutoutPhotoUrl('');
+    setShowPhotoEditor(false);
     setShowForm(true);
     setError('');
     setFeedback('');
@@ -187,6 +197,7 @@ export function AdminTeamPage() {
   const handlePhotoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
     setError('');
     setFeedback('');
     setProcessingPhoto(true);
@@ -205,8 +216,11 @@ export function AdminTeamPage() {
         setError(cutoutRes.error);
         return;
       }
+      setCutoutPhotoUrl(cutoutRes.dataUrl);
       setForm((prev) => ({ ...prev, photoUrl: cutoutRes.dataUrl }));
-      setFeedback('Background removed and person cutout created cleanly.');
+      setEditorUsingCutout(true);
+      setShowPhotoEditor(true);
+      setFeedback('Background removed. Crop or adjust your cutout and check the public card preview.');
       return;
     }
 
@@ -215,7 +229,11 @@ export function AdminTeamPage() {
       setError(origRes.error);
       return;
     }
+    setCutoutPhotoUrl('');
     setForm((prev) => ({ ...prev, photoUrl: origRes.dataUrl }));
+    setEditorUsingCutout(false);
+    setShowPhotoEditor(true);
+    setFeedback('Photo loaded. Crop, adjust, and preview how it looks on the public card.');
   };
 
   const handlePositionChange = (nextPos: string) => {
@@ -735,6 +753,23 @@ export function AdminTeamPage() {
                   />
                   Auto-remove background (person cutout)
                 </label>
+                {form.photoUrl && (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    icon={<Crop size={14} />}
+                    onClick={() => {
+                      const isCurrentlyCutout =
+                        form.photoUrl?.startsWith('data:image/webp') ||
+                        form.photoUrl?.startsWith('data:image/png') ||
+                        /\.webp($|\?|#)|\.png($|\?|#)|#cutout/i.test(form.photoUrl ?? '');
+                      setEditorUsingCutout(Boolean(isCurrentlyCutout));
+                      setShowPhotoEditor(true);
+                    }}
+                  >
+                    Crop &amp; Adjust Photo
+                  </Button>
+                )}
                 {rawOriginalPhotoUrl && rawOriginalPhotoUrl !== form.photoUrl && (
                   <Button
                     size="sm"
@@ -752,6 +787,8 @@ export function AdminTeamPage() {
                     variant="secondary"
                     onClick={() => {
                       setRawOriginalPhotoUrl('');
+                      setCutoutPhotoUrl('');
+                      setShowPhotoEditor(false);
                       setForm((prev) => ({ ...prev, photoUrl: '' }));
                     }}
                   >
@@ -759,34 +796,61 @@ export function AdminTeamPage() {
                   </Button>
                 )}
               </div>
-              {form.photoUrl && (
+
+              {/* Live Public OUR TEAM Card Demo */}
+              <div
+                style={{
+                  marginTop: '0.75rem',
+                  padding: '0.9rem 1rem',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--admin-card-border)',
+                  background: 'var(--gradient-hero-ambient)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.65rem',
+                }}
+              >
                 <div
                   style={{
-                    marginTop: '0.55rem',
-                    width: 140,
-                    height: 150,
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--admin-card-border)',
-                    background: 'var(--gradient-profile-media)',
                     display: 'flex',
-                    alignItems: 'flex-end',
-                    justifyContent: 'center',
-                    overflow: 'hidden',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.5rem',
                   }}
                 >
-                  <img
-                    src={form.photoUrl}
-                    alt="Team photograph preview"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'contain',
-                      objectPosition: 'bottom center',
-                      paddingTop: '8px',
-                    }}
+                  <span className="ndsc-badge">Public Website Card Demo (OUR TEAM)</span>
+                  {form.photoUrl && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={<Crop size={14} />}
+                      onClick={() => {
+                        const isCurrentlyCutout =
+                          form.photoUrl?.startsWith('data:image/webp') ||
+                          form.photoUrl?.startsWith('data:image/png') ||
+                          /\.webp($|\?|#)|\.png($|\?|#)|#cutout/i.test(form.photoUrl ?? '');
+                        setEditorUsingCutout(Boolean(isCurrentlyCutout));
+                        setShowPhotoEditor(true);
+                      }}
+                    >
+                      Adjust Framing
+                    </Button>
+                  )}
+                </div>
+                <div style={{ width: 'min(100%, 300px)' }}>
+                  <ProfileCard
+                    fullName={form.fullName.trim() || 'Member Name'}
+                    position={form.position.trim() || 'Official Designation'}
+                    department={form.department}
+                    phoneNumber={form.phoneNumber}
+                    rollNumber={form.rollNumber}
+                    bio={form.bio}
+                    photoUrl={form.photoUrl}
+                    showRollNumberSlot
                   />
                 </div>
-              )}
+              </div>
             </div>
 
             <label className="ndsc-field">
@@ -1113,6 +1177,37 @@ export function AdminTeamPage() {
           )}
         </div>
       )}
+
+      <TeamPhotoEditorModal
+        open={showPhotoEditor}
+        sourceUrl={
+          (editorUsingCutout
+            ? cutoutPhotoUrl || form.photoUrl
+            : rawOriginalPhotoUrl || form.photoUrl) ?? ''
+        }
+        originalUrl={rawOriginalPhotoUrl || undefined}
+        isCutout={editorUsingCutout}
+        cardMeta={{
+          fullName: form.fullName,
+          position: form.position,
+          department: form.department,
+          phoneNumber: form.phoneNumber,
+          rollNumber: form.rollNumber,
+          bio: form.bio,
+        }}
+        onClose={() => setShowPhotoEditor(false)}
+        onToggleSourceCutout={
+          cutoutPhotoUrl && rawOriginalPhotoUrl
+            ? (useCutout) => setEditorUsingCutout(useCutout)
+            : undefined
+        }
+        onApply={(editedDataUrl, usedCutout) => {
+          setForm((prev) => ({ ...prev, photoUrl: editedDataUrl }));
+          setEditorUsingCutout(usedCutout);
+          setShowPhotoEditor(false);
+          setFeedback('Photo crop and adjustments applied. Review the demo card and click Save & Sync Team Record.');
+        }}
+      />
     </div>
   );
 }
