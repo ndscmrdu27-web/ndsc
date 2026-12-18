@@ -121,7 +121,15 @@ export function MemberPublicPortfolioPage() {
     portfolio;
   const verifiedAchievementsCount = achievements.filter((a) => a.verified).length;
   const displayName = teamMember.fullName || profile?.fullName || 'NDSC Member';
-  const cutout = isCutoutImage(teamMember.photoUrl);
+  const displayRollNumber = profile?.studentId || teamMember.rollNumber;
+  const displayDepartment = profile?.department || teamMember.department;
+  const displayPhone = profile?.phone || teamMember.phoneNumber;
+  const displayBio = profile?.bio || teamMember.bio;
+  const displayLinkedIn = profile?.linkedInUrl || teamMember.linkedInUrl;
+  const displayGithub = profile?.githubUrl || teamMember.githubUrl;
+  const displayPortfolio = profile?.portfolioUrl || teamMember.portfolioUrl;
+  const displayPhoto = teamMember.photoUrl || profile?.avatarUrl || '';
+  const cutout = isCutoutImage(displayPhoto);
 
   const showSection = (section: Exclude<PortfolioTab, 'all'>) =>
     activeTab === 'all' || activeTab === section;
@@ -143,9 +151,9 @@ export function MemberPublicPortfolioPage() {
       <Card interactive={false}>
         <div className="ndsc-readonly-hero">
           <div className="ndsc-readonly-avatar">
-            {teamMember.photoUrl ? (
+            {displayPhoto ? (
               <img
-                src={teamMember.photoUrl}
+                src={displayPhoto}
                 alt={displayName}
                 className={cutout ? 'ndsc-readonly-avatar--cutout' : undefined}
               />
@@ -178,12 +186,12 @@ export function MemberPublicPortfolioPage() {
                 color: 'var(--text-secondary)',
               }}
             >
-              {teamMember.rollNumber && (
+              {displayRollNumber && (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <IdCard size={14} aria-hidden="true" /> Roll No: {teamMember.rollNumber}
+                  <IdCard size={14} aria-hidden="true" /> Roll No: {displayRollNumber}
                 </span>
               )}
-              {teamMember.department && <span>{teamMember.department}</span>}
+              {displayDepartment && <span>{displayDepartment}</span>}
               {profile?.institution && <span>{profile.institution}</span>}
               {profile?.academicYear && <span>{profile.academicYear}</span>}
               {profile?.location && (
@@ -202,17 +210,17 @@ export function MemberPublicPortfolioPage() {
                   <Mail size={14} /> <span>{profile.email}</span>
                 </a>
               )}
-              {teamMember.phoneNumber && (
+              {displayPhone && (
                 <a
-                  href={`tel:${teamMember.phoneNumber}`}
+                  href={`tel:${displayPhone}`}
                   className="ndsc-profile-card__linkedin"
                 >
-                  <Phone size={14} /> <span>{teamMember.phoneNumber}</span>
+                  <Phone size={14} /> <span>{displayPhone}</span>
                 </a>
               )}
-              {teamMember.linkedInUrl && (
+              {displayLinkedIn && (
                 <a
-                  href={teamMember.linkedInUrl}
+                  href={displayLinkedIn}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ndsc-profile-card__linkedin"
@@ -220,9 +228,9 @@ export function MemberPublicPortfolioPage() {
                   <Linkedin size={14} /> <span>LinkedIn</span>
                 </a>
               )}
-              {teamMember.githubUrl && (
+              {displayGithub && (
                 <a
-                  href={teamMember.githubUrl}
+                  href={displayGithub}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ndsc-profile-card__linkedin"
@@ -230,9 +238,9 @@ export function MemberPublicPortfolioPage() {
                   <Github size={14} /> <span>GitHub</span>
                 </a>
               )}
-              {teamMember.portfolioUrl && (
+              {displayPortfolio && (
                 <a
-                  href={teamMember.portfolioUrl}
+                  href={displayPortfolio}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ndsc-profile-card__linkedin"
@@ -320,9 +328,9 @@ export function MemberPublicPortfolioPage() {
             <User size={18} style={{ color: 'var(--text-accent)' }} /> Profile Information
           </h2>
 
-          {teamMember.bio && (
+          {displayBio && (
             <p className="ndsc-card__body" style={{ marginTop: '0.25rem' }}>
-              {teamMember.bio}
+              {displayBio}
             </p>
           )}
 
@@ -337,7 +345,7 @@ export function MemberPublicPortfolioPage() {
             </div>
             <div>
               <span className="ndsc-readonly-field-label">Roll Number / Student ID</span>
-              <span className="ndsc-readonly-field-value">{teamMember.rollNumber || '—'}</span>
+              <span className="ndsc-readonly-field-value">{displayRollNumber || '—'}</span>
             </div>
             <div>
               <span className="ndsc-readonly-field-label">Institution</span>
@@ -345,7 +353,7 @@ export function MemberPublicPortfolioPage() {
             </div>
             <div>
               <span className="ndsc-readonly-field-label">Department</span>
-              <span className="ndsc-readonly-field-value">{teamMember.department || '—'}</span>
+              <span className="ndsc-readonly-field-value">{displayDepartment || '—'}</span>
             </div>
             <div>
               <span className="ndsc-readonly-field-label">Degree / Course</span>

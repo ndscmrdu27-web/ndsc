@@ -137,6 +137,9 @@ export function MemberDashboardPage() {
                 <span className="ndsc-badge ndsc-badge--neutral">
                   {user.membershipStatus || 'Active Member'}
                 </span>
+                <span className="ndsc-badge ndsc-badge--neutral">
+                  Roll No: {user.studentId || 'Not set'}
+                </span>
               </div>
               <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
                 {user.institution || 'Institution not set'} &bull;{' '}

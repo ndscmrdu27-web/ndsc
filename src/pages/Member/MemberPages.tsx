@@ -87,6 +87,27 @@ export function MemberProfilePage() {
         </Button>
       </div>
 
+      {!user.studentId.trim() && (
+        <div
+          className="ndsc-alert ndsc-alert--warning"
+          role="status"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+          }}
+        >
+          <span>
+            Add your <strong>Roll Number</strong> in Edit Profile to link your member details, achievements, projects, and skills to your Our Team card.
+          </span>
+          <Button to="/member/profile/edit" size="sm" variant="primary">
+            Add Roll Number
+          </Button>
+        </div>
+      )}
+
       {/* Header Summary */}
       <Card interactive={false}>
         <div

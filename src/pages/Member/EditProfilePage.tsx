@@ -122,6 +122,10 @@ export function EditProfilePage() {
       setError('Department is required.');
       return;
     }
+    if (!studentId.trim()) {
+      setError('Roll Number is required to link your profile with Our Team.');
+      return;
+    }
     if (!isValidUrl(linkedInUrl)) {
       setError('LinkedIn URL must start with http:// or https://.');
       return;
@@ -143,7 +147,7 @@ export function EditProfilePage() {
       dateOfBirth,
       location,
       institution,
-      studentId,
+      studentId: studentId.trim().toUpperCase(),
       department,
       degreeCourse,
       academicYear,
@@ -448,13 +452,18 @@ export function EditProfilePage() {
             </label>
 
             <label className="ndsc-field">
-              <span className="ndsc-field__label">Roll Number (Optional)</span>
+              <span className="ndsc-field__label">Roll Number *</span>
               <input
                 type="text"
                 className="ndsc-input"
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
+                placeholder="e.g. 25EU08R0132"
+                required
               />
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                Important: connects your profile, achievements, projects &amp; skills to your Our Team card.
+              </span>
             </label>
 
             <label className="ndsc-field">
