@@ -1,0 +1,42 @@
+.ndsc-page-header {
+  position: relative;
+  padding: clamp(2.5rem, 4.5vw, 3.5rem) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--gradient-page-header);
+  color: var(--text-primary);
+}
+
+.ndsc-page-header__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 720px;
+}
+
+.ndsc-page-header--centered .ndsc-page-header__inner {
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+}
+
+.ndsc-page-header__title {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 700;
+  background: var(--gradient-text-ice);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ndsc-page-header__description {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.ndsc-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}

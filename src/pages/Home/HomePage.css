@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Nova DataScience Community (NDSC) — Ultra-Minimal Hero-Only Home Page
+   ========================================================================== */
+
+.ndsc-hero {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  color: var(--text-primary);
+  background: var(--gradient-home-hero);
+  padding: clamp(3rem, 7vw, 5.5rem) 0;
+}
+
+.ndsc-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.ndsc-hero__inner {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.35rem;
+}
+
+.ndsc-hero__title {
+  font-size: clamp(1.85rem, 3.6vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.015em;
+  background: var(--gradient-text-ice);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ndsc-hero__subtitle {
+  font-size: clamp(1.12rem, 1.5vw, 1.3rem);
+  line-height: 1.55;
+  letter-spacing: 0.015em;
+  color: var(--text-secondary);
+  max-width: 590px;
+}
+
+.ndsc-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.95rem;
+  margin-top: 0.45rem;
+}
+
+/* Right Side — Medium-to-Large NDSC Logo & Subtle Surrounding Animation */
+.ndsc-hero__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+.ndsc-logo-stage {
+  position: relative;
+  width: clamp(260px, 27vw, 350px);
+  height: clamp(260px, 27vw, 350px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--logo-stage-bg);
+}
+
+.ndsc-logo-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: ndsc-orbit-spin 22s linear infinite;
+}
+
+.ndsc-logo-frame {
+  position: relative;
+  width: 74%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ndsc-logo-frame__img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: var(--logo-drop-shadow);
+}
+
+/* Subtle blue-white shine masked directly to the original NDSC logo silhouette */
+.ndsc-logo-frame__shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    rgba(250, 254, 255, 0.22) 45%,
+    rgba(139, 219, 254, 0.28) 50%,
+    rgba(250, 254, 255, 0.2) 55%,
+    transparent 68%
+  );
+  background-size: 260% 100%;
+  background-position: 140% 0;
+  mix-blend-mode: screen;
+  animation: ndsc-logo-shine 7s ease-in-out infinite;
+}
+
+@keyframes ndsc-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ndsc-logo-shine {
+  0%,
+  18% {
+    background-position: 145% 0;
+  }
+  58%,
+  100% {
+    background-position: -65% 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .ndsc-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ndsc-hero__visual {
+    padding-top: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ndsc-logo-orbit,
+  .ndsc-logo-frame__shine {
+    animation: none;
+  }
+
+  .ndsc-logo-frame__shine {
+    opacity: 0;
+  }
+}

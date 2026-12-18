@@ -1,0 +1,113 @@
+.ndsc-about-connect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.ndsc-about-icons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 720px;
+}
+
+@media (max-width: 640px) {
+  .ndsc-about-icons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ndsc-about-icon-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.65rem 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--gradient-card-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.ndsc-about-icon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md), var(--shadow-glow-white);
+}
+
+.ndsc-about-icon-btn--active {
+  border-color: var(--border-strong);
+  background: var(--gradient-card-sheen);
+  box-shadow: var(--shadow-md), var(--shadow-glow-white);
+}
+
+.ndsc-about-icon-badge {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-badge-strong);
+  border: 1px solid var(--border-default);
+  color: var(--text-accent);
+}
+
+.ndsc-about-icon-label {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.ndsc-about-icon-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ndsc-about-link-panel {
+  width: 100%;
+  max-width: 720px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  background: var(--gradient-card-surface);
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ndsc-about-link-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.ndsc-about-link-url {
+  color: var(--text-accent);
+  font-size: 0.96rem;
+  font-weight: 500;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ndsc-about-icon-btn:hover {
+    transform: none;
+  }
+}

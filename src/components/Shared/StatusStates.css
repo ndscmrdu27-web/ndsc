@@ -1,0 +1,63 @@
+.ndsc-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-default);
+  background: var(--surface-state);
+}
+
+.ndsc-state--error {
+  border-style: solid;
+  border-color: var(--status-error-border);
+  background: var(--status-error-bg);
+}
+
+.ndsc-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--surface-badge-strong);
+  border: 1px solid var(--border-default);
+  color: var(--text-accent);
+}
+
+.ndsc-state--error .ndsc-state__icon {
+  background: var(--status-error-bg);
+  border-color: var(--status-error-border);
+  color: var(--status-error-text);
+}
+
+.ndsc-state__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ndsc-state__desc {
+  max-width: 480px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.ndsc-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--spinner-track);
+  border-top-color: var(--spinner-head);
+  animation: ndsc-spin 0.8s linear infinite;
+}
+
+@keyframes ndsc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

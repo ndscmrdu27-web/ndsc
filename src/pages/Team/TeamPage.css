@@ -1,0 +1,119 @@
+/* Left-to-right horizontal slide carousel for Community Members on TeamPage */
+.ndsc-members-scroll {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.75rem;
+  cursor: grab;
+  user-select: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.ndsc-members-scroll--dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
+
+.ndsc-members-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.ndsc-members-scroll::-webkit-scrollbar-track {
+  background: var(--ndsc-bg-deepest);
+  border-radius: var(--radius-pill);
+}
+
+.ndsc-members-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
+}
+
+.ndsc-members-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* First slide: ONLY President and Vice President centered */
+.ndsc-members-slide__grid--2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  max-width: 736px;
+  margin-inline: auto;
+}
+
+/* Subsequent slides: 3 roles at a time */
+.ndsc-members-slide__grid--3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+/* Final slide if < 3 roles: keeps identical 3-column card width */
+.ndsc-members-slide__grid--partial {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.ndsc-members-slide__grid--partial > .ndsc-profile-card {
+  width: calc((100% - 3rem) / 3);
+}
+
+.ndsc-members-scroll-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ndsc-members-scroll-counter {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-right: 0.25rem;
+}
+
+.ndsc-members-scroll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-default);
+  background: var(--surface-btn-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.ndsc-members-scroll-btn:hover:not(:disabled) {
+  background: var(--surface-btn-secondary-hover);
+  border-color: var(--border-strong);
+}
+
+.ndsc-members-scroll-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (max-width: 820px) {
+  .ndsc-members-slide__grid--2,
+  .ndsc-members-slide__grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ndsc-members-slide__grid--partial {
+    flex-direction: column;
+  }
+
+  .ndsc-members-slide__grid--partial > .ndsc-profile-card {
+    width: 100%;
+  }
+}

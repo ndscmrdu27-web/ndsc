@@ -1,0 +1,391 @@
+/* ==========================================================================
+   Application Shells: PublicLayout, MemberLayout, AdminLayout
+   ========================================================================== */
+
+.ndsc-public-shell {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ndsc-public-shell__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Shared Portal Grid (Member Portal uses Original NDSC Blue-Gradient System) */
+.ndsc-portal-shell {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  background: transparent;
+}
+
+.ndsc-portal-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 0.9rem;
+  background: var(--surface-portal-sidebar);
+  color: var(--text-primary);
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto;
+}
+
+/* Distinct Administrative Styling for Nova Admin Portal */
+.ndsc-portal-shell--admin {
+  background: var(--admin-bg);
+  color: var(--admin-text-primary);
+}
+
+.ndsc-portal-shell--admin .ndsc-card {
+  background: var(--admin-card-bg);
+  border-color: var(--admin-card-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.ndsc-portal-shell--admin .ndsc-card__title {
+  color: var(--admin-text-primary);
+}
+
+.ndsc-portal-shell--admin .ndsc-card__body {
+  color: var(--admin-text-secondary);
+}
+
+.ndsc-portal-shell--admin .ndsc-badge {
+  background: rgba(30, 64, 175, 0.1);
+  border-color: rgba(30, 64, 175, 0.24);
+  color: var(--admin-accent);
+}
+
+.ndsc-portal-shell--admin .ndsc-state {
+  background: var(--admin-card-bg);
+  border-color: var(--admin-border-strong);
+}
+
+.ndsc-portal-shell--admin .ndsc-state__title {
+  color: var(--admin-text-primary);
+}
+
+.ndsc-portal-shell--admin .ndsc-state__desc {
+  color: var(--admin-text-secondary);
+}
+
+.ndsc-portal-shell--admin .ndsc-btn--secondary {
+  background: var(--admin-card-bg);
+  border-color: var(--admin-border-strong);
+  color: var(--admin-text-primary);
+}
+
+.ndsc-portal-shell--admin .ndsc-field__label {
+  color: var(--admin-text-primary);
+}
+
+.ndsc-portal-shell--admin .ndsc-input,
+.ndsc-portal-shell--admin .ndsc-textarea,
+.ndsc-portal-shell--admin .ndsc-select {
+  background-color: var(--admin-card-bg);
+  border-color: var(--admin-border-strong);
+  color: var(--admin-text-primary);
+}
+
+.ndsc-portal-shell--admin .ndsc-alert--warning {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.ndsc-portal-shell--admin .ndsc-alert--error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.ndsc-portal-shell--admin .ndsc-alert--success {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.ndsc-admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--radius-md);
+  background: var(--admin-card-bg);
+}
+
+.ndsc-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.ndsc-admin-table th,
+.ndsc-admin-table td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--admin-card-border);
+  color: var(--admin-text-primary);
+  vertical-align: middle;
+}
+
+.ndsc-admin-table th {
+  background-color: var(--admin-table-head-bg);
+  font-weight: 600;
+  color: var(--admin-table-head-text);
+}
+
+.ndsc-portal-sidebar--admin {
+  --text-brand-title: var(--admin-brand-title);
+  --text-brand-subtitle: var(--admin-brand-subtitle);
+  background: var(--admin-sidebar-bg);
+  border-right: 1px solid var(--admin-sidebar-border);
+}
+
+.ndsc-portal-sidebar__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ndsc-portal-role-pill {
+  align-self: flex-start;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--surface-badge-strong);
+  border: 1px solid var(--border-default);
+  color: var(--text-strong-accent);
+}
+
+.ndsc-portal-role-pill--admin {
+  background-color: var(--admin-role-pill-bg);
+  border-color: var(--admin-role-pill-border);
+  color: var(--admin-role-pill-text);
+}
+
+.ndsc-portal-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.ndsc-portal-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.8875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.ndsc-portal-nav__link:hover {
+  background: var(--surface-nav-hover);
+  color: var(--text-primary);
+}
+
+.ndsc-portal-nav__link--active {
+  background: var(--surface-portal-nav-active);
+  border-color: var(--surface-portal-nav-active-border);
+  color: var(--surface-nav-active-text);
+}
+
+.ndsc-portal-sidebar--admin .ndsc-portal-nav__link {
+  color: var(--admin-sidebar-text);
+}
+
+.ndsc-portal-sidebar--admin .ndsc-portal-nav__link:hover {
+  background: var(--admin-sidebar-hover-bg);
+  color: var(--admin-sidebar-hover-text);
+}
+
+.ndsc-portal-sidebar--admin .ndsc-portal-nav__link--active {
+  background: var(--admin-sidebar-active-bg);
+  border-color: transparent;
+  color: var(--admin-sidebar-active-text);
+}
+
+.ndsc-portal-sidebar__footer {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ndsc-portal-workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ndsc-portal-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  background: var(--surface-portal-topbar);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ndsc-portal-shell--admin .ndsc-portal-topbar {
+  background: var(--admin-topbar-bg);
+  border-bottom-color: var(--admin-card-border);
+}
+
+.ndsc-portal-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ndsc-portal-topbar__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ndsc-portal-shell--admin .ndsc-portal-topbar__title {
+  color: var(--admin-text-primary);
+}
+
+.ndsc-portal-topbar__user {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.ndsc-portal-shell--admin .ndsc-portal-topbar__user {
+  color: var(--admin-text-secondary);
+}
+
+.ndsc-portal-content {
+  flex: 1;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2rem);
+  max-width: 1120px;
+  width: 100%;
+}
+
+.ndsc-portal-mobile-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--surface-btn-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.ndsc-portal-shell--admin {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ndsc-portal-shell--admin .ndsc-portal-mobile-toggle {
+  display: inline-flex;
+  background: var(--admin-card-bg);
+  border-color: var(--admin-border-strong);
+  color: var(--admin-text-primary);
+}
+
+.ndsc-portal-sidebar--admin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  z-index: var(--z-drawer);
+  transform: translateX(-100%);
+  transition: transform var(--transition-base);
+}
+
+.ndsc-portal-sidebar--admin.ndsc-portal-sidebar--open {
+  transform: translateX(0);
+  box-shadow: var(--shadow-lg);
+}
+
+.ndsc-portal-sidebar--admin .ndsc-portal-mobile-toggle {
+  display: inline-flex;
+  background: var(--admin-sidebar-hover-bg);
+  border-color: var(--admin-sidebar-border);
+  color: var(--admin-brand-title);
+}
+
+.ndsc-portal-backdrop {
+  display: none;
+}
+
+.ndsc-portal-shell--admin .ndsc-portal-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-drawer) - 1);
+  background: var(--surface-modal-backdrop);
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 920px) {
+  .ndsc-portal-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ndsc-portal-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .ndsc-portal-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    z-index: var(--z-drawer);
+    transform: translateX(-100%);
+    transition: transform var(--transition-base);
+  }
+
+  .ndsc-portal-sidebar--open {
+    transform: translateX(0);
+  }
+
+  .ndsc-portal-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-drawer) - 1);
+    background: var(--surface-modal-backdrop);
+    backdrop-filter: blur(4px);
+  }
+}
+
+@media (max-width: 560px) {
+  .ndsc-portal-topbar__user .ndsc-badge {
+    display: none;
+  }
+}

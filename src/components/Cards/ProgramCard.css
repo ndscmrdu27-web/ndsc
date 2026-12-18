@@ -1,0 +1,140 @@
+.ndsc-program-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--gradient-card-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition:
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.ndsc-program-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md), var(--shadow-glow-white);
+}
+
+.ndsc-program-card__media {
+  position: relative;
+  flex: 0 0 50%;
+  height: 50%;
+  width: 100%;
+  background: var(--gradient-profile-media);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ndsc-program-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.ndsc-program-card__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ndsc-program-card__icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--surface-badge-strong);
+  border: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-strong-accent);
+}
+
+.ndsc-program-card__body {
+  flex: 1 1 50%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 1.15rem 0.95rem;
+  overflow: hidden;
+}
+
+.ndsc-program-card__title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ndsc-program-card__desc {
+  font-size: 0.875rem;
+  line-height: 1.38;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.ndsc-program-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+
+.ndsc-program-card__detail-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ndsc-program-card__detail-row > svg {
+  flex-shrink: 0;
+}
+
+.ndsc-program-card__detail-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ndsc-program-card__footer {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ndsc-program-card:hover {
+    transform: none;
+  }
+}

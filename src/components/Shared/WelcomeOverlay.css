@@ -1,0 +1,268 @@
+.ndsc-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--gradient-hero-ambient);
+  color: var(--text-primary);
+  overflow: hidden;
+  animation: ndsc-welcome-backdrop-in 450ms var(--ease-standard) both;
+  transition:
+    opacity 500ms var(--ease-standard),
+    transform 500ms var(--ease-standard);
+}
+
+.ndsc-welcome-overlay--exiting {
+  opacity: 0;
+  transform: scale(1.018);
+  pointer-events: none;
+}
+
+.ndsc-welcome-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--gradient-home-hero);
+  opacity: 0.95;
+}
+
+.ndsc-welcome-overlay--new .ndsc-welcome-ambient {
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(96, 165, 250, 0.22) 0%,
+      rgba(59, 130, 246, 0.08) 38%,
+      transparent 68%
+    ),
+    var(--gradient-home-hero);
+}
+
+.ndsc-welcome-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ndsc-welcome-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--orbit-dot-primary);
+  box-shadow: 0 0 10px var(--orbit-dot-primary);
+  opacity: 0;
+  animation: ndsc-welcome-float ease-out infinite;
+}
+
+.ndsc-welcome-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.15rem;
+}
+
+.ndsc-welcome-logo-wrap {
+  position: relative;
+  width: clamp(185px, 24vw, 230px);
+  height: clamp(185px, 24vw, 230px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: ndsc-welcome-logo-reveal 750ms var(--ease-standard) 120ms both;
+}
+
+.ndsc-welcome-logo-glow {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: var(--logo-stage-bg);
+  filter: blur(10px);
+}
+
+.ndsc-welcome-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: ndsc-welcome-orbit-spin 18s linear infinite;
+}
+
+.ndsc-welcome-logo-frame {
+  position: relative;
+  width: 72%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ndsc-welcome-logo-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: var(--logo-drop-shadow);
+}
+
+.ndsc-welcome-logo-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    rgba(250, 254, 255, 0.28) 45%,
+    rgba(139, 219, 254, 0.34) 50%,
+    rgba(250, 254, 255, 0.24) 55%,
+    transparent 70%
+  );
+  background-size: 260% 100%;
+  background-position: 145% 0;
+  mix-blend-mode: screen;
+  animation: ndsc-welcome-shine 2.4s ease-in-out 450ms both;
+}
+
+.ndsc-welcome-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3.3vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.ndsc-welcome-prefix {
+  display: inline-block;
+  color: var(--text-secondary);
+  animation: ndsc-welcome-text-rise 620ms var(--ease-standard) 580ms both;
+}
+
+.ndsc-welcome-name {
+  display: inline;
+  background: var(--gradient-text-ice);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ndsc-welcome-name-reveal 700ms var(--ease-standard) 980ms both;
+}
+
+.ndsc-welcome-support {
+  font-family: var(--font-sans);
+  font-size: clamp(1.08rem, 1.8vw, 1.32rem);
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  color: var(--text-secondary);
+  max-width: 560px;
+  animation: ndsc-welcome-text-rise 650ms var(--ease-standard) 1420ms both;
+}
+
+@keyframes ndsc-welcome-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ndsc-welcome-logo-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ndsc-welcome-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ndsc-welcome-shine {
+  from {
+    background-position: 145% 0;
+  }
+  to {
+    background-position: -65% 0;
+  }
+}
+
+@keyframes ndsc-welcome-text-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ndsc-welcome-name-reveal {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes ndsc-welcome-float {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.8);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  75% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ndsc-welcome-overlay,
+  .ndsc-welcome-logo-wrap,
+  .ndsc-welcome-prefix,
+  .ndsc-welcome-name,
+  .ndsc-welcome-support {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .ndsc-welcome-orbit,
+  .ndsc-welcome-logo-shine,
+  .ndsc-welcome-particles {
+    animation: none !important;
+    display: none;
+  }
+}

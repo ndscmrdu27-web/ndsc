@@ -1,0 +1,172 @@
+.ndsc-profile-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--gradient-card-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition:
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.ndsc-profile-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md), var(--shadow-glow-white);
+}
+
+.ndsc-profile-card--clickable {
+  cursor: pointer;
+}
+
+.ndsc-profile-card__media {
+  position: relative;
+  width: 100%;
+  height: 210px;
+  background: var(--gradient-profile-media);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ndsc-profile-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.ndsc-profile-card__img--cutout {
+  object-fit: contain;
+  object-position: bottom center;
+  padding: 10px 10px 0;
+  filter: drop-shadow(0 8px 16px rgba(0, 10, 32, 0.36));
+}
+
+.ndsc-profile-card__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ndsc-profile-card__avatar-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--surface-badge-strong);
+  border: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-strong-accent);
+}
+
+.ndsc-profile-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.25rem;
+  flex: 1;
+}
+
+.ndsc-profile-card__role-tag {
+  align-self: flex-start;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--surface-badge-strong);
+  border: 1px solid var(--border-default);
+  color: var(--surface-badge-text);
+  margin-bottom: 0.15rem;
+}
+
+.ndsc-profile-card__name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ndsc-profile-card__position {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-accent);
+}
+
+.ndsc-profile-card__dept {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.ndsc-profile-card__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.ndsc-profile-card__bio {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
+}
+
+.ndsc-profile-card__footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.ndsc-profile-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.ndsc-profile-card__linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-accent);
+}
+
+.ndsc-profile-card__linkedin:hover {
+  color: var(--text-strong-accent);
+  text-decoration: underline;
+}
+
+.ndsc-profile-card__roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-accent);
+  letter-spacing: 0.02em;
+}
+
+.ndsc-profile-card__linkedin--empty {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ndsc-profile-card:hover {
+    transform: none;
+  }
+}

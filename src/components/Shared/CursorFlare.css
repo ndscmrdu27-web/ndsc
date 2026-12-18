@@ -1,0 +1,58 @@
+.ndsc-flare-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-flare);
+  overflow: hidden;
+}
+
+.ndsc-flare-orb {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.ndsc-flare-orb--active {
+  opacity: 1;
+}
+
+/* Primary radial flare (white in dark theme, soft light-blue in light theme) */
+.ndsc-flare-orb--primary {
+  width: 380px;
+  height: 380px;
+  margin-left: -190px;
+  margin-top: -190px;
+  background: var(--cursor-flare-primary);
+}
+
+/* Subtle trailing radial halo */
+.ndsc-flare-orb--trail {
+  width: 580px;
+  height: 580px;
+  margin-left: -290px;
+  margin-top: -290px;
+  background: var(--cursor-flare-trail);
+}
+
+/* Static subtle ambient glow for touch devices & reduced motion */
+.ndsc-flare-ambient {
+  position: fixed;
+  top: -12vh;
+  right: -10vw;
+  width: min(55vw, 520px);
+  height: min(55vw, 520px);
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--cursor-flare-ambient);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ndsc-flare-ambient--touch-only {
+    display: none;
+  }
+}

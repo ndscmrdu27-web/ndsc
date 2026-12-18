@@ -1,0 +1,437 @@
+.ndsc-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--ndsc-bg-canvas);
+  color: var(--text-primary);
+  overflow: hidden;
+  transition:
+    opacity 520ms var(--ease-standard),
+    transform 520ms var(--ease-standard),
+    filter 520ms var(--ease-standard);
+}
+
+.ndsc-intro--exiting {
+  opacity: 0;
+  transform: scale(1.028);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.ndsc-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--gradient-hero-ambient);
+}
+
+/* Concentric Nova Waves (expand once and hold in completed state) */
+.ndsc-intro__waves {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ndsc-intro__wave {
+  position: absolute;
+  width: clamp(240px, 30vw, 320px);
+  height: clamp(240px, 30vw, 320px);
+  border-radius: 50%;
+  border: 1px solid var(--orbit-ring-inner);
+  opacity: 0;
+}
+
+.ndsc-intro__wave--1 {
+  animation: ndsc-intro-wave-one 1.65s var(--ease-standard) 150ms forwards;
+}
+
+.ndsc-intro__wave--2 {
+  animation: ndsc-intro-wave-two 1.85s var(--ease-standard) 380ms forwards;
+}
+
+/* Constellation Graph & Orbital Trajectory Sweeps */
+.ndsc-intro__constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.ndsc-intro__sweep {
+  stroke-dasharray: 1800;
+  stroke-dashoffset: 1800;
+  animation: ndsc-intro-draw 1.5s var(--ease-standard) both;
+}
+
+.ndsc-intro__sweep--1 {
+  animation-delay: 120ms;
+}
+
+.ndsc-intro__sweep--2 {
+  animation-delay: 260ms;
+}
+
+.ndsc-intro__edges {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  opacity: 0.72;
+  animation: ndsc-intro-draw 1.4s var(--ease-standard) 240ms both;
+}
+
+.ndsc-intro__node {
+  opacity: 0;
+  animation: ndsc-intro-fade-in 520ms var(--ease-standard) both;
+}
+
+.ndsc-intro__particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ndsc-intro__particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--orbit-dot-primary);
+  box-shadow: 0 0 10px var(--orbit-dot-primary);
+  opacity: 0;
+  animation: ndsc-intro-particle ease-out both;
+}
+
+.ndsc-intro__stage {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.5rem;
+}
+
+.ndsc-intro__logo-stage {
+  position: relative;
+  width: clamp(190px, 24vw, 245px);
+  height: clamp(190px, 24vw, 245px);
+  border-radius: 50%;
+  background: var(--logo-stage-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: ndsc-intro-logo-pop 850ms var(--ease-standard) 160ms both;
+}
+
+.ndsc-intro__aura {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(139, 219, 254, 0.24) 0%,
+    rgba(21, 56, 174, 0.14) 48%,
+    transparent 72%
+  );
+  filter: blur(14px);
+  animation: ndsc-intro-aura 1.4s var(--ease-standard) 200ms both;
+}
+
+.ndsc-intro__orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ndsc-intro__orbit--outer {
+  animation: ndsc-intro-orbit-settle 1.7s var(--ease-standard) 160ms both;
+}
+
+.ndsc-intro__orbit--inner {
+  animation: ndsc-intro-orbit-settle-reverse 1.7s var(--ease-standard) 160ms both;
+}
+
+.ndsc-intro__logo-frame {
+  position: relative;
+  width: 74%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ndsc-intro__logo-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: var(--logo-drop-shadow);
+}
+
+.ndsc-intro__logo-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background: linear-gradient(
+    112deg,
+    transparent 28%,
+    rgba(250, 254, 255, 0.34) 45%,
+    rgba(139, 219, 254, 0.42) 50%,
+    rgba(250, 254, 255, 0.28) 55%,
+    transparent 72%
+  );
+  background-size: 260% 100%;
+  background-position: 145% 0;
+  mix-blend-mode: screen;
+  animation: ndsc-intro-shine 1.5s ease-in-out 420ms both;
+}
+
+.ndsc-intro__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ndsc-intro__kicker {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  text-indent: 0.36em;
+  color: var(--text-accent);
+  animation: ndsc-intro-rise 540ms var(--ease-standard) 560ms both;
+}
+
+.ndsc-intro__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.2vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  background: var(--gradient-text-ice);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ndsc-intro-title-reveal 680ms var(--ease-standard) 760ms both;
+}
+
+.ndsc-intro__tagline {
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.65vw, 1.24rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  animation: ndsc-intro-rise 540ms var(--ease-standard) 1040ms both;
+}
+
+.ndsc-intro__enter-wrap {
+  margin-top: 1.15rem;
+  animation: ndsc-intro-enter-reveal 580ms var(--ease-standard) 1500ms both;
+}
+
+.ndsc-intro__enter-btn {
+  font-family: var(--font-display);
+  letter-spacing: 0.14em;
+  padding-inline: 2rem;
+  box-shadow: var(--shadow-md), var(--shadow-glow-white);
+}
+
+@keyframes ndsc-intro-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ndsc-intro-wave-one {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 0.18;
+    transform: scale(1.78);
+  }
+}
+
+@keyframes ndsc-intro-wave-two {
+  0% {
+    opacity: 0.48;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 0.1;
+    transform: scale(2.45);
+  }
+}
+
+@keyframes ndsc-intro-draw {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+
+@keyframes ndsc-intro-logo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ndsc-intro-aura {
+  from {
+    opacity: 0.25;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+}
+
+@keyframes ndsc-intro-orbit-settle {
+  from {
+    transform: rotate(-72deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ndsc-intro-orbit-settle-reverse {
+  from {
+    transform: rotate(48deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ndsc-intro-shine {
+  from {
+    background-position: 145% 0;
+  }
+  to {
+    background-position: -65% 0;
+  }
+}
+
+@keyframes ndsc-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ndsc-intro-title-reveal {
+  from {
+    opacity: 0;
+    letter-spacing: 0.16em;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.08em;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ndsc-intro-enter-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ndsc-intro-particle {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6);
+  }
+  100% {
+    opacity: 0.72;
+    transform: translateY(-22px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ndsc-intro,
+  .ndsc-intro__wave,
+  .ndsc-intro__sweep,
+  .ndsc-intro__edges,
+  .ndsc-intro__node,
+  .ndsc-intro__particle,
+  .ndsc-intro__logo-stage,
+  .ndsc-intro__aura,
+  .ndsc-intro__orbit--outer,
+  .ndsc-intro__orbit--inner,
+  .ndsc-intro__logo-shine,
+  .ndsc-intro__kicker,
+  .ndsc-intro__title,
+  .ndsc-intro__tagline,
+  .ndsc-intro__enter-wrap {
+    animation: none;
+  }
+
+  .ndsc-intro__wave--1 {
+    opacity: 0.18;
+    transform: scale(1.78);
+  }
+
+  .ndsc-intro__wave--2 {
+    opacity: 0.1;
+    transform: scale(2.45);
+  }
+
+  .ndsc-intro__logo-shine {
+    opacity: 0;
+  }
+
+  .ndsc-intro__sweep,
+  .ndsc-intro__edges {
+    stroke-dashoffset: 0;
+    opacity: 0.65;
+  }
+
+  .ndsc-intro__node {
+    opacity: 1;
+  }
+
+  .ndsc-intro__particle {
+    opacity: 0.6;
+  }
+}

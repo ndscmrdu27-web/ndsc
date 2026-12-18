@@ -1,0 +1,652 @@
+/* ==========================================================================
+   Nova DataScience Community (NDSC) — Design System Tokens
+   Supports Dark Theme (default, exact original NDSC ID card system)
+   and coordinated Light Theme (white canvas, deep-blue text, light-blue gradient).
+   Typography: Orbitron (titles/headings) + Saira Condensed (paragraphs/subheadings)
+   ========================================================================== */
+
+:root {
+  /* Core NDSC Blue-Gradient Color Family (Sampled from Official ID Card) */
+  --ndsc-bg-deepest: #01062c;
+  --ndsc-bg-canvas: #060c2c;
+  --ndsc-bg-card-dark: #050b2d;
+  --ndsc-bg-card-mid: #091032;
+  --ndsc-bg-elevated: #0e1a44;
+  --ndsc-bg-surface: #15204a;
+  --ndsc-bg-surface-alt: #182149;
+
+  /* Royal & Cobalt Blue Accents (ID Card Body & Lanyard) */
+  --ndsc-blue-deep: #01127f;
+  --ndsc-blue-royal: #1538ae;
+  --ndsc-blue-lanyard: #1a2d8a;
+  --ndsc-blue-lanyard-bright: #1b3193;
+  --ndsc-blue-mid: #2e47a1;
+  --ndsc-blue-slate: #384e97;
+  --ndsc-blue-steel: #596aa6;
+  --ndsc-blue-mist: #8596cc;
+
+  /* Ice-Blue & White Highlights (ID Card Specular Sheen & Logo) */
+  --ndsc-ice-light: #b7c5ee;
+  --ndsc-ice-bright: #bbc8f0;
+  --ndsc-ice-sky: #8bdbfe;
+  --ndsc-ice-tint: #d1d7f9;
+  --ndsc-white-core: #fafeff;
+  --ndsc-white: #ffffff;
+
+  /* Semantic Text Colors (Original NDSC Dark-Blue System) */
+  --text-primary: #fafeff;
+  --text-secondary: #b7c5ee;
+  --text-muted: #8596cc;
+  --text-subtle: rgba(183, 197, 238, 0.68);
+  --text-on-light: #060c2c;
+  --text-accent: #8bdbfe;
+  --text-strong-accent: #fafeff;
+  --text-brand-title: #ffffff;
+  --text-brand-subtitle: #b7c5ee;
+
+  /* Light-Surface Text Colors (Preserved for White Auth Panel & Admin Console) */
+  --text-dark-primary: #060c2c;
+  --text-dark-secondary: #374363;
+  --text-dark-muted: #5b688a;
+  --surface-page: #ffffff;
+  --surface-subtle: #f6f8fc;
+  --surface-muted: #eef2fa;
+  --border-light: #e2e8f4;
+  --border-medium: #cbd5eb;
+
+  /* Official NDSC Gradients (Restored Verbatim from Original Theme) */
+  --gradient-card-diagonal: linear-gradient(
+    135deg,
+    #050b2d 0%,
+    #0e1a44 38%,
+    #1538ae 74%,
+    #2e47a1 90%,
+    #596aa6 100%
+  );
+  --gradient-card-surface: linear-gradient(
+    145deg,
+    rgba(21, 32, 74, 0.72) 0%,
+    rgba(9, 16, 50, 0.88) 58%,
+    rgba(14, 26, 68, 0.8) 100%
+  );
+  --gradient-card-sheen: linear-gradient(
+    125deg,
+    rgba(21, 32, 74, 0.92) 0%,
+    rgba(9, 16, 50, 0.95) 45%,
+    rgba(21, 56, 174, 0.85) 85%,
+    rgba(183, 197, 238, 0.35) 100%
+  );
+  --gradient-profile-media: linear-gradient(
+    145deg,
+    rgba(14, 26, 68, 0.88) 0%,
+    rgba(5, 11, 45, 0.96) 65%,
+    rgba(21, 56, 174, 0.42) 100%
+  );
+  --gradient-hero-ambient: radial-gradient(
+      ellipse 70% 55% at 78% 18%,
+      rgba(46, 71, 161, 0.36) 0%,
+      rgba(21, 56, 174, 0.14) 42%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 15% 82%,
+      rgba(1, 18, 127, 0.35) 0%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #060c2c 0%, #050b2d 55%, #01062c 100%);
+  --gradient-home-hero: radial-gradient(
+      ellipse 65% 85% at 80% 28%,
+      rgba(46, 71, 161, 0.36) 0%,
+      rgba(21, 56, 174, 0.16) 46%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 50% 60% at 14% 84%,
+      rgba(1, 18, 127, 0.32) 0%,
+      transparent 70%
+    );
+  --gradient-page-header: radial-gradient(
+    ellipse 60% 90% at 85% 0%,
+    rgba(46, 71, 161, 0.24) 0%,
+    transparent 70%
+  );
+  --gradient-program-header: radial-gradient(
+    ellipse 60% 90% at 50% 0%,
+    rgba(46, 71, 161, 0.28) 0%,
+    transparent 74%
+  );
+  --gradient-section-tinted: linear-gradient(
+    180deg,
+    rgba(14, 26, 68, 0.28) 0%,
+    rgba(5, 11, 45, 0.48) 100%
+  );
+  --gradient-footer: linear-gradient(
+    180deg,
+    rgba(5, 11, 45, 0.88) 0%,
+    var(--ndsc-bg-deepest) 100%
+  );
+  --gradient-ndsc-hero: linear-gradient(
+    135deg,
+    #050b2d 0%,
+    #0e1a44 46%,
+    #1538ae 86%,
+    #2e47a1 100%
+  );
+  --gradient-cta-primary: linear-gradient(
+    135deg,
+    #1a2d8a 0%,
+    #1538ae 52%,
+    #2e47a1 100%
+  );
+  --gradient-cta-primary-hover: linear-gradient(
+    135deg,
+    #1b3193 0%,
+    #2e47a1 60%,
+    #384e97 100%
+  );
+  --cta-primary-text: #fafeff;
+  --cta-primary-border: rgba(187, 200, 240, 0.42);
+  --cta-primary-hover-border: rgba(250, 254, 255, 0.72);
+  --cta-primary-hover-shadow: var(--shadow-md), 0 0 32px rgba(46, 71, 161, 0.58);
+
+  --gradient-cta-featured: #fafeff;
+  --gradient-cta-featured-hover: #d1d7f9;
+  --cta-featured-text: #060c2c;
+  --cta-featured-border: #fafeff;
+
+  --gradient-text-ice: linear-gradient(
+    180deg,
+    #fafeff 15%,
+    #d1d7f9 65%,
+    #b7c5ee 100%
+  );
+
+  /* Borders & Glass Surfaces */
+  --border-subtle: rgba(183, 197, 238, 0.14);
+  --border-default: rgba(183, 197, 238, 0.22);
+  --border-strong: rgba(187, 200, 240, 0.42);
+  --surface-glass: rgba(14, 26, 68, 0.62);
+  --surface-glass-strong: rgba(9, 16, 50, 0.84);
+  --surface-hover: rgba(46, 71, 161, 0.24);
+  --surface-navbar: rgba(6, 12, 44, 0.8);
+  --surface-drawer: rgba(5, 11, 45, 0.97);
+  --surface-nav-hover: rgba(183, 197, 238, 0.08);
+  --surface-nav-active: rgba(21, 56, 174, 0.36);
+  --surface-nav-active-border: rgba(187, 200, 240, 0.28);
+  --surface-nav-active-text: #fafeff;
+  --surface-btn-secondary: rgba(14, 26, 68, 0.72);
+  --surface-btn-secondary-hover: rgba(21, 56, 174, 0.34);
+  --surface-btn-outline-light: rgba(14, 26, 68, 0.72);
+  --surface-btn-outline-light-text: #fafeff;
+  --surface-btn-ghost-hover: rgba(183, 197, 238, 0.1);
+  --surface-badge: rgba(21, 56, 174, 0.28);
+  --surface-badge-neutral: rgba(183, 197, 238, 0.08);
+  --surface-badge-strong: rgba(21, 56, 174, 0.32);
+  --surface-badge-text: #b7c5ee;
+  --surface-input: rgba(5, 11, 45, 0.72);
+  --surface-input-disabled: rgba(1, 6, 44, 0.55);
+  --surface-modal-backdrop: rgba(1, 6, 44, 0.78);
+  --surface-modal-close: rgba(6, 12, 44, 0.6);
+  --surface-modal-footer: rgba(5, 11, 45, 0.55);
+  --surface-panel-inset: rgba(5, 11, 45, 0.7);
+  --surface-tint-box: rgba(21, 56, 174, 0.2);
+  --surface-state: rgba(14, 26, 68, 0.42);
+  --surface-portal-sidebar: linear-gradient(
+    180deg,
+    rgba(9, 16, 50, 0.96) 0%,
+    rgba(5, 11, 45, 0.98) 100%
+  );
+  --surface-portal-topbar: rgba(6, 12, 44, 0.84);
+  --surface-portal-nav-active: linear-gradient(
+    135deg,
+    rgba(21, 56, 174, 0.45) 0%,
+    rgba(46, 71, 161, 0.25) 100%
+  );
+  --surface-portal-nav-active-border: rgba(187, 200, 240, 0.36);
+  --surface-auth-panel: #ffffff;
+  --border-auth-panel: #e2e8f4;
+  --text-auth-back: #b7c5ee;
+
+  /* Focus, Scrollbar & Spinner */
+  --focus-ring: #b7c5ee;
+  --focus-glow: rgba(183, 197, 238, 0.16);
+  --scrollbar-thumb: rgba(89, 106, 166, 0.45);
+  --scrollbar-thumb-hover: rgba(183, 197, 238, 0.55);
+  --spinner-track: rgba(183, 197, 238, 0.22);
+  --spinner-head: #fafeff;
+
+  /* Cursor Flare (Exact Dark Theme White Radial Glow) */
+  --cursor-flare-primary: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.06) 36%,
+    rgba(183, 197, 238, 0.02) 60%,
+    transparent 74%
+  );
+  --cursor-flare-trail: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(183, 197, 238, 0.025) 45%,
+    transparent 72%
+  );
+  --cursor-flare-ambient: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.07) 0%,
+    transparent 70%
+  );
+
+  /* Hero Logo Stage, Orbit & Shine */
+  --logo-stage-bg: radial-gradient(
+    circle,
+    rgba(21, 56, 174, 0.22) 0%,
+    rgba(14, 26, 68, 0.12) 52%,
+    transparent 74%
+  );
+  --logo-drop-shadow: drop-shadow(0 8px 22px rgba(1, 6, 44, 0.48));
+  --orbit-ring-outer: rgba(183, 197, 238, 0.22);
+  --orbit-ring-inner: rgba(139, 219, 254, 0.14);
+  --orbit-dot-primary: #8bdbfe;
+  --orbit-dot-secondary: #fafeff;
+
+  /* Theme Toggle Controls */
+  --theme-toggle-bg: rgba(14, 26, 68, 0.76);
+  --theme-toggle-border: rgba(183, 197, 238, 0.24);
+  --theme-toggle-text: #b7c5ee;
+  --theme-toggle-active-bg: linear-gradient(135deg, #1a2d8a 0%, #1538ae 60%, #2e47a1 100%);
+  --theme-toggle-active-border: rgba(187, 200, 240, 0.46);
+  --theme-toggle-active-text: #fafeff;
+  --theme-toggle-active-shadow: 0 2px 10px rgba(21, 56, 174, 0.38);
+
+  /* Admin Console Tokens (Preserved Verbatim in Dark Theme) */
+  --admin-bg: #f1f5f9;
+  --admin-text-primary: #0f172a;
+  --admin-text-secondary: #475569;
+  --admin-accent: #1e40af;
+  --admin-card-bg: #ffffff;
+  --admin-card-border: #e2e8f0;
+  --admin-border-strong: #cbd5e1;
+  --admin-table-head-bg: #f8fafc;
+  --admin-table-head-text: #334155;
+  --admin-topbar-bg: #ffffff;
+  --admin-sidebar-bg: #0f172a;
+  --admin-sidebar-border: #1e293b;
+  --admin-sidebar-text: #cbd5e1;
+  --admin-sidebar-hover-bg: #1e293b;
+  --admin-sidebar-hover-text: #ffffff;
+  --admin-sidebar-active-bg: #1e40af;
+  --admin-sidebar-active-text: #ffffff;
+  --admin-role-pill-bg: #1e293b;
+  --admin-role-pill-border: #334155;
+  --admin-role-pill-text: #e2e8f0;
+  --admin-brand-title: #ffffff;
+  --admin-brand-subtitle: #cbd5e1;
+
+  /* Shadows */
+  --shadow-sm: 0 4px 14px rgba(1, 6, 44, 0.38);
+  --shadow-md: 0 12px 32px rgba(1, 6, 44, 0.52);
+  --shadow-lg: 0 24px 60px rgba(1, 6, 44, 0.68);
+  --shadow-panel: 0 20px 44px rgba(1, 6, 44, 0.48);
+  --shadow-glow-blue: 0 0 28px rgba(21, 56, 174, 0.42);
+  --shadow-glow-white: 0 0 22px rgba(250, 254, 255, 0.16);
+
+  /* Status Colors (Tuned to sit cleanly on deep navy) */
+  --status-info-bg: rgba(21, 56, 174, 0.28);
+  --status-info-border: rgba(139, 219, 254, 0.4);
+  --status-info-text: #fafeff;
+  --status-success-bg: rgba(26, 98, 128, 0.25);
+  --status-success-border: rgba(139, 219, 254, 0.55);
+  --status-success-text: #fafeff;
+  --status-warning-bg: rgba(183, 197, 238, 0.14);
+  --status-warning-border: rgba(250, 254, 255, 0.42);
+  --status-warning-text: #fafeff;
+  --status-error-bg: rgba(168, 44, 72, 0.22);
+  --status-error-border: rgba(244, 134, 156, 0.48);
+  --status-error-text: #ffd6de;
+
+  /* Typography Pairing: Orbitron (Display Titles) + Saira Condensed (Body & Subheadings) */
+  --font-display: 'Orbitron', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  --font-sans: 'Saira Condensed', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+
+  /* Layout Metrics (Unchanged) */
+  --container-max: 1180px;
+  --container-narrow: 860px;
+  --nav-height: 72px;
+  --sidebar-width: 256px;
+
+  /* Radii (Unchanged) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+
+  /* Transitions (Unchanged) */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 150ms var(--ease-standard);
+  --transition-base: 220ms var(--ease-standard);
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-content: 10;
+  --z-flare: 15;
+  --z-header: 40;
+  --z-drawer: 55;
+  --z-modal: 80;
+}
+
+/* ==========================================================================
+   Coordinated Light Theme (Clean White Canvas + Deep Blue Text + Light-Blue Gradient)
+   ========================================================================== */
+:root[data-theme='light'] {
+  --ndsc-bg-deepest: #eaf2ff;
+  --ndsc-bg-canvas: #ffffff;
+  --ndsc-bg-card-dark: #f5f9ff;
+  --ndsc-bg-card-mid: #f0f6ff;
+  --ndsc-bg-elevated: #e7f0ff;
+  --ndsc-bg-surface: #dceaff;
+  --ndsc-bg-surface-alt: #d2e3ff;
+
+  /* Deep Blue Primary Typography Palette (Never Black) */
+  --text-primary: #0a1e5e;
+  --text-secondary: #1b388c;
+  --text-muted: #3b55a3;
+  --text-subtle: rgba(10, 30, 94, 0.72);
+  --text-on-light: #0a1e5e;
+  --text-accent: #1546c4;
+  --text-strong-accent: #071854;
+  --text-brand-title: #071854;
+  --text-brand-subtitle: #1b388c;
+
+  --text-dark-primary: #0a1e5e;
+  --text-dark-secondary: #1b388c;
+  --text-dark-muted: #3b55a3;
+  --surface-page: #ffffff;
+  --surface-subtle: #f5f9ff;
+  --surface-muted: #e8f1ff;
+  --border-light: rgba(21, 56, 174, 0.14);
+  --border-medium: rgba(21, 56, 174, 0.24);
+
+  /* Coordinated Light-Blue NDSC Gradients */
+  --gradient-card-diagonal: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #f5f9ff 38%,
+    #e4efff 74%,
+    #d3e5ff 90%,
+    #c0daff 100%
+  );
+  --gradient-card-surface: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(244, 249, 255, 0.96) 58%,
+    rgba(230, 240, 255, 0.94) 100%
+  );
+  --gradient-card-sheen: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(242, 248, 255, 0.96) 45%,
+    rgba(219, 234, 254, 0.92) 85%,
+    rgba(147, 197, 253, 0.48) 100%
+  );
+  --gradient-profile-media: linear-gradient(
+    145deg,
+    rgba(239, 246, 255, 0.96) 0%,
+    rgba(224, 237, 255, 0.95) 65%,
+    rgba(191, 219, 254, 0.72) 100%
+  );
+  --gradient-hero-ambient: radial-gradient(
+      ellipse 70% 55% at 78% 18%,
+      rgba(191, 219, 254, 0.56) 0%,
+      rgba(219, 234, 254, 0.26) 42%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 15% 82%,
+      rgba(147, 197, 253, 0.34) 0%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #ffffff 0%, #f8fbff 55%, #f0f6ff 100%);
+  --gradient-home-hero: radial-gradient(
+      ellipse 65% 85% at 80% 28%,
+      rgba(147, 197, 253, 0.34) 0%,
+      rgba(191, 219, 254, 0.18) 46%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 50% 60% at 14% 84%,
+      rgba(191, 219, 254, 0.32) 0%,
+      transparent 70%
+    );
+  --gradient-page-header: radial-gradient(
+    ellipse 60% 90% at 85% 0%,
+    rgba(147, 197, 253, 0.32) 0%,
+    transparent 70%
+  );
+  --gradient-program-header: radial-gradient(
+    ellipse 60% 90% at 50% 0%,
+    rgba(147, 197, 253, 0.34) 0%,
+    transparent 74%
+  );
+  --gradient-section-tinted: linear-gradient(
+    180deg,
+    rgba(239, 246, 255, 0.72) 0%,
+    rgba(224, 237, 255, 0.58) 100%
+  );
+  --gradient-footer: linear-gradient(
+    180deg,
+    rgba(244, 248, 255, 0.95) 0%,
+    #e6f0ff 100%
+  );
+  --gradient-ndsc-hero: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #eff6ff 46%,
+    #dbeafe 86%,
+    #bfdbfe 100%
+  );
+  --gradient-cta-primary: linear-gradient(
+    135deg,
+    #dbeafe 0%,
+    #bfdbfe 52%,
+    #93c5fd 100%
+  );
+  --gradient-cta-primary-hover: linear-gradient(
+    135deg,
+    #bfdbfe 0%,
+    #93c5fd 60%,
+    #60a5fa 100%
+  );
+  --cta-primary-text: #071854;
+  --cta-primary-border: rgba(21, 56, 174, 0.32);
+  --cta-primary-hover-border: rgba(21, 56, 174, 0.52);
+  --cta-primary-hover-shadow: 0 8px 22px rgba(37, 99, 235, 0.22);
+
+  --gradient-cta-featured: linear-gradient(
+    135deg,
+    #e2eeff 0%,
+    #c6dfff 52%,
+    #a3c9ff 100%
+  );
+  --gradient-cta-featured-hover: linear-gradient(
+    135deg,
+    #cfe3ff 0%,
+    #add0ff 55%,
+    #88baff 100%
+  );
+  --cta-featured-text: #071854;
+  --cta-featured-border: rgba(21, 56, 174, 0.28);
+
+  --gradient-text-ice: linear-gradient(
+    180deg,
+    #071854 12%,
+    #1538ae 60%,
+    #326ef0 100%
+  );
+
+  /* Light Surfaces & Restrained Borders */
+  --border-subtle: rgba(21, 56, 174, 0.12);
+  --border-default: rgba(21, 56, 174, 0.2);
+  --border-strong: rgba(21, 56, 174, 0.36);
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-glass-strong: rgba(244, 248, 255, 0.96);
+  --surface-hover: rgba(191, 219, 254, 0.36);
+  --surface-navbar: rgba(255, 255, 255, 0.88);
+  --surface-drawer: rgba(248, 251, 255, 0.98);
+  --surface-nav-hover: rgba(191, 219, 254, 0.34);
+  --surface-nav-active: linear-gradient(
+    135deg,
+    rgba(219, 234, 254, 0.92) 0%,
+    rgba(191, 219, 254, 0.72) 100%
+  );
+  --surface-nav-active-border: rgba(21, 56, 174, 0.28);
+  --surface-nav-active-text: #071854;
+  --surface-btn-secondary: rgba(255, 255, 255, 0.9);
+  --surface-btn-secondary-hover: rgba(219, 234, 254, 0.78);
+  --surface-btn-outline-light: rgba(255, 255, 255, 0.88);
+  --surface-btn-outline-light-text: #0a1e5e;
+  --surface-btn-ghost-hover: rgba(219, 234, 254, 0.55);
+  --surface-badge: rgba(219, 234, 254, 0.78);
+  --surface-badge-neutral: rgba(239, 246, 255, 0.92);
+  --surface-badge-strong: rgba(191, 219, 254, 0.65);
+  --surface-badge-text: #1538ae;
+  --surface-input: #ffffff;
+  --surface-input-disabled: #eef4ff;
+  --surface-modal-backdrop: rgba(10, 30, 94, 0.3);
+  --surface-modal-close: rgba(239, 246, 255, 0.92);
+  --surface-modal-footer: rgba(239, 246, 255, 0.94);
+  --surface-panel-inset: rgba(240, 246, 255, 0.92);
+  --surface-tint-box: rgba(219, 234, 254, 0.65);
+  --surface-state: rgba(244, 248, 255, 0.9);
+  --surface-portal-sidebar: linear-gradient(
+    180deg,
+    #f8fbff 0%,
+    #e8f1ff 100%
+  );
+  --surface-portal-topbar: rgba(255, 255, 255, 0.9);
+  --surface-portal-nav-active: linear-gradient(
+    135deg,
+    rgba(219, 234, 254, 0.92) 0%,
+    rgba(191, 219, 254, 0.68) 100%
+  );
+  --surface-portal-nav-active-border: rgba(21, 56, 174, 0.3);
+  --surface-auth-panel: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f7faff 65%,
+    #edf4ff 100%
+  );
+  --border-auth-panel: rgba(21, 56, 174, 0.16);
+  --text-auth-back: #1b388c;
+
+  /* Focus, Scrollbar & Spinner */
+  --focus-ring: #1538ae;
+  --focus-glow: rgba(59, 130, 246, 0.2);
+  --scrollbar-thumb: rgba(21, 56, 174, 0.28);
+  --scrollbar-thumb-hover: rgba(21, 56, 174, 0.45);
+  --spinner-track: rgba(21, 56, 174, 0.18);
+  --spinner-head: #1538ae;
+
+  /* Light Theme Cursor Glow (Subtle Light-Blue Radial Gradient) */
+  --cursor-flare-primary: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.16) 0%,
+    rgba(96, 165, 250, 0.09) 38%,
+    rgba(147, 197, 253, 0.03) 62%,
+    transparent 74%
+  );
+  --cursor-flare-trail: radial-gradient(
+    circle,
+    rgba(96, 165, 250, 0.1) 0%,
+    rgba(147, 197, 253, 0.04) 46%,
+    transparent 72%
+  );
+  --cursor-flare-ambient: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.11) 0%,
+    rgba(147, 197, 253, 0.04) 45%,
+    transparent 70%
+  );
+
+  /* Hero Logo Stage & Orbit in Light Theme */
+  --logo-stage-bg: radial-gradient(
+    circle closest-side,
+    rgba(21, 56, 174, 0.96) 0%,
+    rgba(14, 26, 68, 0.97) 54%,
+    rgba(5, 11, 45, 0.96) 86%,
+    rgba(1, 6, 44, 0.9) 91%,
+    rgba(21, 56, 174, 0.18) 96%,
+    transparent 100%
+  );
+  --logo-drop-shadow: drop-shadow(0 8px 24px rgba(1, 6, 44, 0.56));
+  --orbit-ring-outer: rgba(139, 219, 254, 0.52);
+  --orbit-ring-inner: rgba(183, 197, 238, 0.36);
+  --orbit-dot-primary: #8bdbfe;
+  --orbit-dot-secondary: #fafeff;
+
+  /* Theme Toggle Controls */
+  --theme-toggle-bg: rgba(239, 246, 255, 0.92);
+  --theme-toggle-border: rgba(21, 56, 174, 0.2);
+  --theme-toggle-text: #1b388c;
+  --theme-toggle-active-bg: linear-gradient(
+    135deg,
+    #dbeafe 0%,
+    #bfdbfe 55%,
+    #93c5fd 100%
+  );
+  --theme-toggle-active-border: rgba(21, 56, 174, 0.34);
+  --theme-toggle-active-text: #071854;
+  --theme-toggle-active-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+
+  /* Admin Console Tokens (Light Theme: White + Deep Blue + Light-Blue Gradient) */
+  --admin-bg: #f8fbff;
+  --admin-text-primary: #0a1e5e;
+  --admin-text-secondary: #1b388c;
+  --admin-accent: #1546c4;
+  --admin-card-bg: #ffffff;
+  --admin-card-border: rgba(21, 56, 174, 0.14);
+  --admin-border-strong: rgba(21, 56, 174, 0.24);
+  --admin-table-head-bg: #eff6ff;
+  --admin-table-head-text: #0a1e5e;
+  --admin-topbar-bg: rgba(255, 255, 255, 0.92);
+  --admin-sidebar-bg: linear-gradient(180deg, #f8fbff 0%, #e6f0ff 100%);
+  --admin-sidebar-border: rgba(21, 56, 174, 0.14);
+  --admin-sidebar-text: #1b388c;
+  --admin-sidebar-hover-bg: rgba(191, 219, 254, 0.45);
+  --admin-sidebar-hover-text: #071854;
+  --admin-sidebar-active-bg: linear-gradient(
+    135deg,
+    #dbeafe 0%,
+    #bfdbfe 55%,
+    #93c5fd 100%
+  );
+  --admin-sidebar-active-text: #071854;
+  --admin-role-pill-bg: rgba(219, 234, 254, 0.85);
+  --admin-role-pill-border: rgba(21, 56, 174, 0.24);
+  --admin-role-pill-text: #0a1e5e;
+  --admin-brand-title: #071854;
+  --admin-brand-subtitle: #1b388c;
+
+  /* Restrained Light Shadows */
+  --shadow-sm: 0 4px 12px rgba(10, 30, 94, 0.06);
+  --shadow-md: 0 10px 24px rgba(10, 30, 94, 0.1);
+  --shadow-lg: 0 20px 48px rgba(10, 30, 94, 0.14);
+  --shadow-panel: 0 16px 36px rgba(10, 30, 94, 0.1);
+  --shadow-glow-blue: 0 6px 18px rgba(59, 130, 246, 0.22);
+  --shadow-glow-white: 0 4px 14px rgba(21, 56, 174, 0.12);
+
+  /* Status Colors for Light Backgrounds */
+  --status-info-bg: #eff6ff;
+  --status-info-border: #93c5fd;
+  --status-info-text: #0a1e5e;
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #6ee7b7;
+  --status-success-text: #065f46;
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fcd34d;
+  --status-warning-text: #92400e;
+  --status-error-bg: #fef2f2;
+  --status-error-border: #fca5a5;
+  --status-error-text: #991b1b;
+}

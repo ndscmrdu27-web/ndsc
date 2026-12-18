@@ -1,0 +1,177 @@
+.ndsc-auth-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: var(--gradient-hero-ambient);
+}
+
+.ndsc-auth-theme-bar {
+  position: absolute;
+  top: 1.15rem;
+  right: clamp(1rem, 3vw, 2rem);
+}
+
+.ndsc-auth-brand {
+  margin-bottom: 1.5rem;
+}
+
+.ndsc-auth-panel {
+  width: 100%;
+  max-width: 440px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-auth-panel);
+  border: 1px solid var(--border-auth-panel);
+  box-shadow: var(--shadow-panel);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  color: var(--text-dark-primary);
+}
+
+.ndsc-auth-panel--wide {
+  max-width: 520px;
+}
+
+.ndsc-auth-panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ndsc-auth-panel__title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text-dark-primary);
+}
+
+.ndsc-auth-panel__subtitle {
+  font-size: 0.9rem;
+  color: var(--text-dark-secondary);
+}
+
+/* Keep form controls & alerts crisp inside the white login panel */
+.ndsc-auth-panel .ndsc-field__label {
+  color: var(--text-dark-primary);
+}
+
+.ndsc-auth-panel .ndsc-input,
+.ndsc-auth-panel .ndsc-select {
+  background-color: var(--ndsc-white);
+  border-color: var(--border-medium);
+  color: var(--text-dark-primary);
+}
+
+.ndsc-auth-panel .ndsc-input::placeholder {
+  color: var(--text-dark-muted);
+}
+
+.ndsc-auth-panel .ndsc-input:focus,
+.ndsc-auth-panel .ndsc-select:focus {
+  border-color: var(--ndsc-blue-royal);
+  box-shadow: 0 0 0 3px rgba(21, 56, 174, 0.14);
+}
+
+.ndsc-auth-panel .ndsc-alert--warning {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.ndsc-auth-panel .ndsc-alert--error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.ndsc-auth-panel .ndsc-alert--success {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.ndsc-auth-panel .ndsc-alert--info {
+  background-color: #eef2fa;
+  border-color: #cbd5eb;
+  color: #0e1a44;
+}
+
+.ndsc-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ndsc-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ndsc-password-wrap .ndsc-input {
+  padding-right: 2.75rem;
+}
+
+.ndsc-password-toggle {
+  position: absolute;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dark-muted);
+  cursor: pointer;
+}
+
+.ndsc-password-toggle:hover {
+  background-color: var(--surface-muted);
+  color: var(--text-dark-primary);
+}
+
+.ndsc-auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.ndsc-auth-link {
+  font-weight: 500;
+  color: var(--admin-accent);
+}
+
+.ndsc-auth-link:hover {
+  text-decoration: underline;
+}
+
+.ndsc-auth-footer {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-dark-secondary);
+}
+
+.ndsc-auth-back {
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--text-auth-back);
+}
+
+.ndsc-auth-back:hover {
+  color: var(--text-strong-accent);
+  text-decoration: underline;
+}
