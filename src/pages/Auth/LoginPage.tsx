@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, MailCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/Buttons/Button';
 import { AuthShell } from './AuthShell';
@@ -13,11 +13,18 @@ export function LoginPage() {
     isBackendConfigured,
     missingConfigMessage,
     signInMember,
+    verifyEmailCode,
+    resendVerificationCode,
   } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [verifyingCode, setVerifyingCode] = useState(false);
+  const [resendingCode, setResendingCode] = useState(false);
+  const [infoMsg, setInfoMsg] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -35,6 +42,7 @@ export function LoginPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfoMsg('');
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -51,13 +59,50 @@ export function LoginPage() {
     setSubmitting(false);
 
     if (!result.ok) {
-      setError(result.error ?? 'Sign in failed.');
+      const msg = result.error ?? 'Sign in failed.';
+      setError(msg);
+      if (/not confirmed/i.test(msg)) {
+        setNeedsConfirmation(true);
+      }
       return;
     }
 
     const target =
       fromPath && !fromPath.startsWith('/admin') ? fromPath : '/member/dashboard';
     navigate(target, { replace: true });
+  };
+
+  const handleVerifyCode = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setInfoMsg('');
+    if (!otpCode.trim()) {
+      setError('Enter the verification code sent to your email.');
+      return;
+    }
+    setVerifyingCode(true);
+    const res = await verifyEmailCode(email, otpCode);
+    setVerifyingCode(false);
+    if (!res.ok) {
+      setError(res.error ?? 'Verification failed.');
+      return;
+    }
+    const target =
+      fromPath && !fromPath.startsWith('/admin') ? fromPath : '/member/dashboard';
+    navigate(target, { replace: true });
+  };
+
+  const handleResendCode = async () => {
+    setError('');
+    setInfoMsg('');
+    setResendingCode(true);
+    const res = await resendVerificationCode(email);
+    setResendingCode(false);
+    if (!res.ok) {
+      setError(res.error ?? 'Could not resend verification code.');
+      return;
+    }
+    setInfoMsg(res.message ?? 'Verification code sent.');
   };
 
   return (
@@ -71,10 +116,63 @@ export function LoginPage() {
         </div>
       )}
 
+      {infoMsg && (
+        <div className="ndsc-alert ndsc-alert--success" role="status">
+          {infoMsg}
+        </div>
+      )}
+
       {error && (
         <div className="ndsc-alert ndsc-alert--error" role="alert">
           {error}
         </div>
+      )}
+
+      {needsConfirmation && (
+        <form
+          onSubmit={handleVerifyCode}
+          style={{
+            padding: '0.9rem',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid var(--border-medium)',
+            background: '#eef2fa',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.7rem',
+          }}
+          noValidate
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>
+            <MailCheck size={16} />
+            <span>Confirm Your Email</span>
+          </div>
+          <label className="ndsc-field">
+            <span className="ndsc-field__label">Verification Code</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              className="ndsc-input"
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value)}
+              placeholder="Enter 6-digit code from Gmail"
+              autoComplete="one-time-code"
+              required
+            />
+          </label>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <Button type="submit" size="sm" variant="primary" disabled={verifyingCode}>
+              {verifyingCode ? 'Verifying...' : 'Verify & Login'}
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={resendingCode}
+              onClick={() => void handleResendCode()}
+            >
+              {resendingCode ? 'Sending...' : 'Send / Resend Code'}
+            </Button>
+          </div>
+        </form>
       )}
 
       <form className="ndsc-auth-form" onSubmit={handleSubmit} noValidate>

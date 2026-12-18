@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Navigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, MailCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/Buttons/Button';
 import { AuthShell } from './AuthShell';
@@ -13,7 +13,10 @@ export function RegisterPage() {
     isBackendConfigured,
     missingConfigMessage,
     registerMember,
+    verifyEmailCode,
+    resendVerificationCode,
   } = useAuth();
+  const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -24,6 +27,11 @@ export function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  const [awaitingCode, setAwaitingCode] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
 
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -89,7 +97,56 @@ export function RegisterPage() {
       return;
     }
 
+    if (!result.hasSession) {
+      setAwaitingCode(true);
+    }
     setSuccess(result.message ?? 'Registration completed.');
+  };
+
+  const handleVerifyOtp = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (!otpCode.trim()) {
+      setError('Please enter the verification code sent to your email.');
+      return;
+    }
+
+    setVerifying(true);
+    const res = await verifyEmailCode(email, otpCode, {
+      fullName,
+      studentId,
+      institution,
+      department,
+      academicYear,
+    });
+    setVerifying(false);
+
+    if (!res.ok) {
+      setError(res.error ?? 'Verification failed.');
+      return;
+    }
+
+    if (res.hasSession) {
+      navigate('/member/dashboard', { replace: true });
+    } else {
+      setAwaitingCode(false);
+      setSuccess('Email confirmed! You can now log in.');
+    }
+  };
+
+  const handleResend = async () => {
+    setError('');
+    setSuccess('');
+    setResending(true);
+    const res = await resendVerificationCode(email);
+    setResending(false);
+    if (!res.ok) {
+      setError(res.error ?? 'Could not resend verification code.');
+      return;
+    }
+    setSuccess(res.message ?? 'Verification email re-sent.');
   };
 
   return (
@@ -110,7 +167,7 @@ export function RegisterPage() {
         </div>
       )}
 
-      {success && (
+      {success && !awaitingCode && (
         <div
           className="ndsc-alert ndsc-alert--success"
           role="status"
@@ -125,7 +182,61 @@ export function RegisterPage() {
         </div>
       )}
 
-      <form className="ndsc-auth-form" onSubmit={handleSubmit} noValidate>
+      {awaitingCode ? (
+        <form className="ndsc-auth-form" onSubmit={handleVerifyOtp} noValidate>
+          <div className="ndsc-alert ndsc-alert--info" role="status">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600, marginBottom: '0.25rem' }}>
+              <MailCheck size={16} />
+              <span>Confirm Your Email ({email.trim()})</span>
+            </div>
+            <span>
+              {success ||
+                'Enter the verification code sent to your Gmail (check Inbox or Spam), or click the confirmation link in the email.'}
+            </span>
+          </div>
+
+          <label className="ndsc-field">
+            <span className="ndsc-field__label">Verification Code</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              className="ndsc-input"
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value)}
+              placeholder="Enter 6-digit code from email"
+              autoComplete="one-time-code"
+              required
+            />
+          </label>
+
+          <Button type="submit" variant="primary" fullWidth disabled={verifying}>
+            {verifying ? 'Verifying...' : 'Verify Email & Continue'}
+          </Button>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={resending}
+              onClick={() => void handleResend()}
+            >
+              {resending ? 'Sending...' : 'Resend Code'}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setAwaitingCode(false);
+                setOtpCode('');
+                setError('');
+              }}
+            >
+              Edit Registration Details
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <form className="ndsc-auth-form" onSubmit={handleSubmit} noValidate>
         <label className="ndsc-field">
           <span className="ndsc-field__label">Full Name</span>
           <input
@@ -248,7 +359,8 @@ export function RegisterPage() {
         <Button type="submit" variant="primary" fullWidth disabled={submitting}>
           {submitting ? 'Creating account...' : 'Create Member Account'}
         </Button>
-      </form>
+        </form>
+      )}
 
       <div className="ndsc-auth-footer">
         <span>

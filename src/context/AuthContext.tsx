@@ -126,6 +126,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [triggerMemberWelcome]
   );
 
+  const verifyEmailCode = useCallback(
+    async (
+      email: string,
+      code: string,
+      profileDraft?: Partial<RegisterMemberInput>
+    ): Promise<AuthResult> => {
+      const result = await authService.verifyEmailOtp(email, code, profileDraft);
+      if (result.ok && result.hasSession) {
+        const profile = await authService.fetchCurrentProfile();
+        setUser(profile);
+        if (profile) {
+          triggerMemberWelcome(profile, 'new');
+        }
+      }
+      return result;
+    },
+    [triggerMemberWelcome]
+  );
+
+  const resendVerificationCode = useCallback(
+    (email: string) => authService.resendVerificationCode(email),
+    []
+  );
+
   const requestPasswordReset = useCallback(
     (email: string) => authService.requestPasswordReset(email),
     []
@@ -192,6 +216,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInMember,
       signInAdmin,
       registerMember,
+      verifyEmailCode,
+      resendVerificationCode,
       requestPasswordReset,
       updatePassword,
       updateProfile,
@@ -206,6 +232,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInMember,
       signInAdmin,
       registerMember,
+      verifyEmailCode,
+      resendVerificationCode,
       requestPasswordReset,
       updatePassword,
       updateProfile,

@@ -171,14 +171,22 @@ export const authService = {
       return { ok: false, error: MISSING_BACKEND_CONFIG_MESSAGE };
     }
 
+    const emailRedirectTo =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/login`
+        : undefined;
+
     const { data, error } = await supabase.auth.signUp({
       email: input.email.trim(),
       password: input.password,
       options: {
+        emailRedirectTo,
         data: {
           full_name: input.fullName.trim(),
           student_id: input.studentId.trim(),
+          institution: (input.institution ?? '').trim(),
           department: input.department.trim(),
+          academic_year: (input.academicYear ?? '').trim(),
         },
       },
     });
@@ -189,16 +197,16 @@ export const authService = {
 
     if (data.user && data.session) {
       // Update extended academic fields once an active session exists (trigger already creates base row).
-      await supabase.from('member_profiles').upsert({
-        id: data.user.id,
-        email: input.email.trim(),
-        full_name: input.fullName.trim(),
-        student_id: input.studentId.trim(),
-        institution: (input.institution ?? '').trim(),
-        department: input.department.trim(),
-        academic_year: (input.academicYear ?? '').trim(),
-        role: 'member',
-      });
+      await supabase
+        .from('member_profiles')
+        .update({
+          full_name: input.fullName.trim(),
+          student_id: input.studentId.trim(),
+          institution: (input.institution ?? '').trim(),
+          department: input.department.trim(),
+          academic_year: (input.academicYear ?? '').trim(),
+        })
+        .eq('id', data.user.id);
     }
 
     return {
@@ -208,7 +216,97 @@ export const authService = {
       hasSession: Boolean(data.session),
       message: data.session
         ? 'Account created and signed in.'
-        : 'Registration submitted. Please verify your email address before signing in.',
+        : 'Verification code sent to your email. Enter the code below (or open the confirmation link in your inbox) to activate your account.',
+    };
+  },
+
+  async verifyEmailOtp(
+    email: string,
+    code: string,
+    profileDraft?: Partial<RegisterMemberInput>
+  ): Promise<AuthResult> {
+    if (!supabase) {
+      return { ok: false, error: MISSING_BACKEND_CONFIG_MESSAGE };
+    }
+
+    const cleanEmail = email.trim();
+    const cleanCode = code.trim();
+    if (!cleanEmail || !cleanCode) {
+      return {
+        ok: false,
+        error: 'Please enter both your email address and verification code.',
+      };
+    }
+
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: cleanEmail,
+      token: cleanCode,
+      type: 'signup',
+    });
+
+    if (error || !data.user) {
+      return {
+        ok: false,
+        error:
+          error?.message ??
+          'Invalid or expired verification code. Try resending a new code.',
+      };
+    }
+
+    if (data.session && profileDraft) {
+      const updates: Record<string, string> = {};
+      if (profileDraft.fullName?.trim()) updates.full_name = profileDraft.fullName.trim();
+      if (profileDraft.studentId?.trim()) updates.student_id = profileDraft.studentId.trim();
+      if (profileDraft.institution?.trim()) updates.institution = profileDraft.institution.trim();
+      if (profileDraft.department?.trim()) updates.department = profileDraft.department.trim();
+      if (profileDraft.academicYear?.trim()) updates.academic_year = profileDraft.academicYear.trim();
+
+      if (Object.keys(updates).length > 0) {
+        await supabase
+          .from('member_profiles')
+          .update(updates)
+          .eq('id', data.user.id);
+      }
+    }
+
+    const profile = await this.fetchCurrentProfile();
+    return {
+      ok: true,
+      role: profile?.role ?? 'member',
+      userId: profile?.id ?? data.user.id,
+      hasSession: Boolean(data.session),
+      message: 'Email verified successfully.',
+    };
+  },
+
+  async resendVerificationCode(email: string): Promise<AuthResult> {
+    if (!supabase) {
+      return { ok: false, error: MISSING_BACKEND_CONFIG_MESSAGE };
+    }
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      return { ok: false, error: 'Please enter your email address first.' };
+    }
+
+    const emailRedirectTo =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/login`
+        : undefined;
+
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: cleanEmail,
+      options: emailRedirectTo ? { emailRedirectTo } : undefined,
+    });
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+
+    return {
+      ok: true,
+      message: `A fresh verification email has been sent to ${cleanEmail}. Check Inbox and Spam.`,
     };
   },
 
