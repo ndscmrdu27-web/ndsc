@@ -1,0 +1,636 @@
+/* ==========================================================================
+   Nova DataScience Community (NDSC) — Inauguration Countdown Overlay
+   Matches the official NDSC dark navy / royal-blue / ice-sky brand palette
+   without modifying the underlying site theme or layout.
+   ========================================================================== */
+
+.ndsc-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+  background: #01062c;
+  color: #fafeff;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  user-select: none;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ndsc-launch--exiting {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.ndsc-launch__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 78% 18%,
+      rgba(46, 71, 161, 0.36) 0%,
+      rgba(21, 56, 174, 0.16) 42%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 15% 82%,
+      rgba(1, 18, 127, 0.38) 0%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #060c2c 0%, #050b2d 55%, #01062c 100%);
+}
+
+.ndsc-launch__spotlight {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(760px, 92vw);
+  height: min(760px, 92vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(21, 56, 174, 0.32) 0%,
+    rgba(139, 219, 254, 0.08) 38%,
+    transparent 70%
+  );
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+
+.ndsc-launch--finale .ndsc-launch__spotlight {
+  background: radial-gradient(
+    circle,
+    rgba(139, 219, 254, 0.24) 0%,
+    rgba(21, 56, 174, 0.38) 42%,
+    transparent 72%
+  );
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.ndsc-launch__constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.ndsc-launch__sweep {
+  stroke-dasharray: 1800;
+  stroke-dashoffset: 1800;
+  animation: ndsc-launch-draw 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ndsc-launch__sweep--alt {
+  animation-delay: 240ms;
+}
+
+.ndsc-launch__particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ndsc-launch__particle {
+  position: absolute;
+  border-radius: 50%;
+  background: #8bdbfe;
+  box-shadow: 0 0 10px rgba(139, 219, 254, 0.85);
+  opacity: 0;
+  animation: ndsc-launch-particle ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Counting Stage
+   ========================================================================== */
+.ndsc-launch__stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(1.25rem, 3.2vh, 2.25rem);
+}
+
+.ndsc-launch__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ndsc-launch__logo-badge {
+  width: clamp(72px, 10vw, 96px);
+  height: clamp(72px, 10vw, 96px);
+  padding: 0.6rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle,
+    rgba(21, 56, 174, 0.42) 0%,
+    rgba(14, 26, 68, 0.72) 64%,
+    rgba(5, 11, 45, 0.9) 100%
+  );
+  border: 1px solid rgba(183, 197, 238, 0.28);
+  box-shadow:
+    0 10px 30px rgba(1, 6, 44, 0.6),
+    0 0 24px rgba(139, 219, 254, 0.16);
+}
+
+.ndsc-launch__logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 14px rgba(1, 6, 44, 0.6));
+}
+
+.ndsc-launch__community-name {
+  font-family: var(--font-sans);
+  font-size: clamp(0.8rem, 1.4vw, 0.98rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  color: #b7c5ee;
+  text-transform: uppercase;
+}
+
+.ndsc-launch__kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.3vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: #8bdbfe;
+  text-shadow: 0 0 20px rgba(139, 219, 254, 0.45);
+}
+
+/* Circular Countdown Ring & Centered Digit */
+.ndsc-launch__timer-wrap {
+  position: relative;
+  width: clamp(220px, 34vw, 310px);
+  height: clamp(220px, 34vw, 310px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ndsc-launch__ring-aura {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(21, 56, 174, 0.36) 0%,
+    rgba(139, 219, 254, 0.12) 48%,
+    transparent 74%
+  );
+  transition: transform 350ms ease, opacity 350ms ease;
+}
+
+.ndsc-launch--finale .ndsc-launch__ring-aura {
+  background: radial-gradient(
+    circle,
+    rgba(139, 219, 254, 0.3) 0%,
+    rgba(21, 56, 174, 0.48) 50%,
+    transparent 76%
+  );
+  transform: scale(1.1);
+}
+
+.ndsc-launch__finale-pulse {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 2px solid rgba(139, 219, 254, 0.72);
+  pointer-events: none;
+  animation: ndsc-launch-finale-pulse 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ndsc-launch__orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: ndsc-launch-spin 22s linear infinite;
+}
+
+.ndsc-launch--finale .ndsc-launch__orbit {
+  animation-duration: 9s;
+}
+
+.ndsc-launch__progress-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  filter: drop-shadow(0 0 12px rgba(139, 219, 254, 0.38));
+}
+
+.ndsc-launch--finale .ndsc-launch__progress-svg {
+  filter: drop-shadow(0 0 22px rgba(139, 219, 254, 0.78));
+}
+
+.ndsc-launch__progress-arc {
+  stroke-dashoffset: var(--ring-circumference);
+  animation: ndsc-launch-ring-sweep 10s linear forwards;
+}
+
+.ndsc-launch__number-slot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.ndsc-launch__number {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: clamp(4.25rem, 11vw, 7.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fafeff 18%, #d1d7f9 68%, #8bdbfe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px rgba(139, 219, 254, 0.42));
+  animation: ndsc-launch-number-tick 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ndsc-launch--finale .ndsc-launch__number {
+  background: linear-gradient(180deg, #ffffff 10%, #8bdbfe 70%, #b7c5ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0 32px rgba(139, 219, 254, 0.85))
+    drop-shadow(0 0 60px rgba(21, 56, 174, 0.8));
+  animation: ndsc-launch-number-finale 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ==========================================================================
+   Grand Reveal Stage (Light Burst + Logo + "WE ARE LIVE!")
+   ========================================================================== */
+.ndsc-launch__reveal-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.35rem;
+}
+
+.ndsc-launch__burst {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%) scale(0.3);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(250, 254, 255, 0.92) 0%,
+    rgba(139, 219, 254, 0.65) 26%,
+    rgba(21, 56, 174, 0.38) 54%,
+    transparent 74%
+  );
+  animation: ndsc-launch-burst 1150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ndsc-launch__burst-ring {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -50%) scale(0.5);
+  border-radius: 50%;
+  border: 2px solid rgba(139, 219, 254, 0.85);
+  pointer-events: none;
+  animation: ndsc-launch-burst-ring 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ndsc-launch__burst-ring--secondary {
+  border-color: rgba(183, 197, 238, 0.55);
+  animation-delay: 140ms;
+}
+
+.ndsc-launch__reveal-logo-stage {
+  position: relative;
+  width: clamp(185px, 24vw, 240px);
+  height: clamp(185px, 24vw, 240px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(21, 56, 174, 0.34) 0%,
+    rgba(14, 26, 68, 0.16) 54%,
+    transparent 76%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: ndsc-launch-logo-reveal 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ndsc-launch__reveal-aura {
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(139, 219, 254, 0.34) 0%,
+    rgba(21, 56, 174, 0.2) 48%,
+    transparent 72%
+  );
+}
+
+.ndsc-launch__reveal-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: ndsc-launch-spin 16s linear infinite;
+}
+
+.ndsc-launch__reveal-logo-frame {
+  position: relative;
+  width: 74%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ndsc-launch__reveal-logo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 26px rgba(1, 6, 44, 0.65));
+}
+
+.ndsc-launch__reveal-logo-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background: linear-gradient(
+    112deg,
+    transparent 28%,
+    rgba(250, 254, 255, 0.45) 45%,
+    rgba(139, 219, 254, 0.52) 50%,
+    rgba(250, 254, 255, 0.34) 55%,
+    transparent 72%
+  );
+  background-size: 260% 100%;
+  background-position: 145% 0;
+  mix-blend-mode: screen;
+  animation: ndsc-launch-shine 1.25s ease-in-out 220ms both;
+}
+
+.ndsc-launch__live-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6.2vw, 4.2rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  line-height: 1.1;
+  background: linear-gradient(180deg, #ffffff 15%, #d1d7f9 62%, #8bdbfe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 28px rgba(139, 219, 254, 0.52));
+  animation: ndsc-launch-live-title 680ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.ndsc-launch__live-subtitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.8vw, 1.28rem);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: #b7c5ee;
+  animation: ndsc-launch-live-sub 600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+
+/* ==========================================================================
+   Keyframes (GPU Compositor-Friendly)
+   ========================================================================== */
+@keyframes ndsc-launch-draw {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.8;
+  }
+}
+
+@keyframes ndsc-launch-particle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateY(8px) scale(0.75);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translateY(-14px) scale(1.1);
+  }
+}
+
+@keyframes ndsc-launch-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ndsc-launch-ring-sweep {
+  from {
+    stroke-dashoffset: var(--ring-circumference);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ndsc-launch-number-tick {
+  0% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes ndsc-launch-number-finale {
+  0% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes ndsc-launch-finale-pulse {
+  0% {
+    opacity: 0.88;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+@keyframes ndsc-launch-burst {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.25);
+  }
+  45% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(2.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.2);
+  }
+}
+
+@keyframes ndsc-launch-burst-ring {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.4);
+  }
+}
+
+@keyframes ndsc-launch-logo-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ndsc-launch-shine {
+  from {
+    background-position: 145% 0;
+  }
+  to {
+    background-position: -65% 0;
+  }
+}
+
+@keyframes ndsc-launch-live-title {
+  from {
+    opacity: 0;
+    letter-spacing: 0.24em;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.14em;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ndsc-launch-live-sub {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ndsc-launch__particle,
+  .ndsc-launch__orbit,
+  .ndsc-launch__reveal-orbit,
+  .ndsc-launch__finale-pulse,
+  .ndsc-launch__burst,
+  .ndsc-launch__burst-ring,
+  .ndsc-launch__reveal-logo-shine {
+    animation: none !important;
+  }
+
+  .ndsc-launch__sweep {
+    stroke-dashoffset: 0;
+    opacity: 0.55;
+  }
+}
