@@ -3,7 +3,6 @@ import { ArrowRight } from 'lucide-react';
 import ndscLogo from '../../assets/ndsc-logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../Buttons/Button';
-import { ENABLE_LAUNCH_COUNTDOWN } from './InaugurationCountdown';
 import './SiteIntroOverlay.css';
 
 const INTRO_SEEN_KEY = 'ndsc_site_intro_seen_v1';
@@ -86,7 +85,7 @@ export function SiteIntroOverlay() {
     };
   }, [visible, welcomeOverlay, handleEnter]);
 
-  if (!visible || welcomeOverlay || ENABLE_LAUNCH_COUNTDOWN) return null;
+  if (!visible || welcomeOverlay) return null;
 
   return (
     <div
