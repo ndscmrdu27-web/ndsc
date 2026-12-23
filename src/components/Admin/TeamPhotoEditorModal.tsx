@@ -35,7 +35,7 @@ interface TeamPhotoEditorModalProps {
 type AspectPreset = 'card' | 'square' | 'portrait';
 
 const ASPECT_RATIO_MAP: Record<AspectPreset, number> = {
-  card: 4 / 3,
+  card: 5 / 4,
   square: 1,
   portrait: 3 / 4,
 };
