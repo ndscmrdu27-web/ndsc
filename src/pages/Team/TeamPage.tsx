@@ -61,6 +61,17 @@ export function TeamPage() {
     );
   }, [loadTeam]);
 
+  const { hodLeaders, coordinatorLeaders } = useMemo(() => {
+    const isHod = (leader: LeadershipProfile) =>
+      /\bhod\b|head of (?:the )?department/i.test(
+        `${leader.roleTitle} ${leader.designation}`
+      );
+    return {
+      hodLeaders: leaders.filter(isHod),
+      coordinatorLeaders: leaders.filter((leader) => !isHod(leader)),
+    };
+  }, [leaders]);
+
   // Members arrive strictly sorted by designationOrder (position # 1..N).
   // Slide 1 renders positions 1–2 (default: President & Vice President); subsequent slides render 3 per slide.
   const memberSlides = useMemo<CommunityMemberProfile[][]>(() => {
@@ -129,6 +140,19 @@ export function TeamPage() {
     navigate(`/team/${memberId}`);
   };
 
+  const renderLeaderCard = (leader: LeadershipProfile) => (
+    <ProfileCard
+      key={leader.id}
+      roleBadge={leader.roleTitle}
+      fullName={leader.fullName}
+      position={leader.designation}
+      department={leader.department}
+      phoneNumber={leader.phoneNumber}
+      bio={leader.bio}
+      photoUrl={leader.photoUrl}
+    />
+  );
+
   return (
     <>
       <PageHeader title="OUR TEAM" centered />
@@ -144,19 +168,17 @@ export function TeamPage() {
             description="Published HOD and Faculty Coordinator profiles will appear here automatically."
           />
         ) : (
-          <div className="ndsc-grid ndsc-grid--2">
-            {leaders.map((leader) => (
-              <ProfileCard
-                key={leader.id}
-                roleBadge={leader.roleTitle}
-                fullName={leader.fullName}
-                position={leader.designation}
-                department={leader.department}
-                phoneNumber={leader.phoneNumber}
-                bio={leader.bio}
-                photoUrl={leader.photoUrl}
-              />
-            ))}
+          <div className="ndsc-leadership-stack">
+            {hodLeaders.length > 0 && (
+              <div className="ndsc-leadership-row ndsc-leadership-row--hod">
+                {hodLeaders.map(renderLeaderCard)}
+              </div>
+            )}
+            {coordinatorLeaders.length > 0 && (
+              <div className="ndsc-leadership-row ndsc-leadership-row--coordinators">
+                {coordinatorLeaders.map(renderLeaderCard)}
+              </div>
+            )}
           </div>
         )}
       </SectionContainer>
