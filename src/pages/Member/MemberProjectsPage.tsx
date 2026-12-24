@@ -103,7 +103,6 @@ export function MemberProjectsPage() {
       'projects',
       {
         allowPdf: false,
-        maxMb: 5,
       }
     );
     if (!res.ok) {

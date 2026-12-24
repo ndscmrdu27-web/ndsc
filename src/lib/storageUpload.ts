@@ -175,7 +175,7 @@ export async function uploadMemberFileToStorage(
   memberId: string,
   file: File,
   folder: 'achievements' | 'projects' | 'certificates',
-  options: { allowPdf?: boolean; maxMb?: number } = {}
+  options: { allowPdf?: boolean } = {}
 ): Promise<{ ok: true; url: string; fileName: string } | { ok: false; error: string }> {
   const { allowPdf = false } = options;
   const isImage = file.type.startsWith('image/');

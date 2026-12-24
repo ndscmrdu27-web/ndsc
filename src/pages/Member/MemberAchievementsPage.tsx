@@ -96,7 +96,6 @@ export function MemberAchievementsPage() {
       'achievements',
       {
         allowPdf: true,
-        maxMb: 5,
       }
     );
     if (!res.ok) {

@@ -128,7 +128,7 @@ export const memberPortalService = {
     memberId: string,
     file: File,
     folder: 'achievements' | 'projects',
-    options: { allowPdf?: boolean; maxMb?: number } = {}
+    options: { allowPdf?: boolean } = {}
   ) {
     return uploadMemberFileToStorage(memberId, file, folder, options);
   },
