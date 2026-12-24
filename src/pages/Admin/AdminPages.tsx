@@ -121,7 +121,7 @@ export function AdminOverviewPage() {
   useEffect(() => {
     void loadSummary();
     return subscribeSyncTopics(
-      ['all', 'team', 'leadership', 'events', 'workshops', 'announcements', 'registrations'],
+      ['all', 'team', 'leadership', 'events', 'workshops', 'album', 'announcements', 'registrations'],
       () => {
         void loadSummary();
       },
@@ -130,6 +130,7 @@ export function AdminOverviewPage() {
         'workshops',
         'team_members',
         'leadership_faculty',
+        'album_photos',
         'announcements',
         'member_profiles',
         'event_registrations',
@@ -180,10 +181,10 @@ export function AdminOverviewPage() {
             </p>
           </Card>
           <Card interactive={false}>
-            <span className="ndsc-badge">Community</span>
+            <span className="ndsc-badge">Community &amp; Album</span>
             <h2 className="ndsc-card__title">{summary.membersCount} Members</h2>
             <p className="ndsc-card__body">
-              {summary.publishedAnnouncementsCount} active announcements
+              {summary.publishedAnnouncementsCount} announcements &bull; {summary.publishedAlbumCount} published album photos
             </p>
           </Card>
         </div>

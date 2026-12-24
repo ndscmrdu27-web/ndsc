@@ -87,10 +87,6 @@ export function EditProfilePage() {
       setError('Please select a valid image file (PNG, JPG, or WebP).');
       return;
     }
-    if (file.size > 1.5 * 1024 * 1024) {
-      setError('Profile photo must be 1.5 MB or smaller.');
-      return;
-    }
 
     setAvatarFile(file);
     setAvatarRemoved(false);
@@ -296,7 +292,7 @@ export function EditProfilePage() {
                 style={{ display: 'none' }}
               />
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                PNG, JPG, or WebP up to 1.5 MB.
+                PNG, JPG, or WebP.
               </span>
             </div>
           </div>

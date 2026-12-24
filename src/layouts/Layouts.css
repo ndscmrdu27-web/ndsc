@@ -209,6 +209,7 @@
 
 .ndsc-portal-sidebar--admin .ndsc-portal-nav__link {
   color: var(--admin-sidebar-text);
+  padding: 0.48rem 0.75rem;
 }
 
 .ndsc-portal-sidebar--admin .ndsc-portal-nav__link:hover {

@@ -143,10 +143,6 @@ export function MemberTeamProfilePage() {
   const handlePhotoChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      setSaveError('Profile photo must be smaller than 2 MB.');
-      return;
-    }
     setSaveError('');
     setAvatarFile(file);
     setAvatarRemoved(false);

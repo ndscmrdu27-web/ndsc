@@ -18,7 +18,6 @@ export interface PersonCutoutError {
 
 const MAX_WORK_DIM = 360;
 const MAX_OUTPUT_DIM = 420;
-const MAX_BYTES = 10 * 1024 * 1024; // 10 MB input file cap before client-side resize
 
 interface ColorCluster {
   l: number;
@@ -153,12 +152,6 @@ export async function removePersonBackground(
     return {
       ok: false,
       error: 'Please select a valid image file (PNG, JPG, WebP).',
-    };
-  }
-  if (file.size > MAX_BYTES) {
-    return {
-      ok: false,
-      error: 'Selected image is too large (max 10 MB). Please choose a smaller photo.',
     };
   }
 

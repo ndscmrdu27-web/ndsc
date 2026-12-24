@@ -34,6 +34,8 @@ export interface AdminSummary {
   teamCount: number;
   publishedTeamCount: number;
   leadershipCount: number;
+  albumCount: number;
+  publishedAlbumCount: number;
   announcementsCount: number;
   publishedAnnouncementsCount: number;
   membersCount: number;
@@ -87,6 +89,7 @@ export const adminService = {
       workshopsRes,
       teamRes,
       facultyRes,
+      albumRes,
       annRes,
       membersRes,
       evtRegRes,
@@ -96,6 +99,7 @@ export const adminService = {
       supabase.from('workshops').select('id, status').is('deleted_at', null),
       supabase.from('team_members').select('id, status'),
       supabase.from('leadership_faculty').select('id, status'),
+      supabase.from('album_photos').select('id, status'),
       supabase.from('announcements').select('id, status'),
       supabase.from('member_profiles').select('id', { count: 'exact', head: true }),
       supabase.from('event_registrations').select('id', { count: 'exact', head: true }),
@@ -106,6 +110,7 @@ export const adminService = {
     const workshops = workshopsRes.data ?? [];
     const team = teamRes.data ?? [];
     const faculty = facultyRes.data ?? [];
+    const album = albumRes.data ?? [];
     const anns = annRes.data ?? [];
 
     return {
@@ -118,6 +123,8 @@ export const adminService = {
         teamCount: team.length,
         publishedTeamCount: team.filter((t) => t.status === 'published').length,
         leadershipCount: faculty.length,
+        albumCount: album.length,
+        publishedAlbumCount: album.filter((p) => p.status === 'published').length,
         announcementsCount: anns.length,
         publishedAnnouncementsCount: anns.filter((a) => a.status === 'published').length,
         membersCount: membersRes.count ?? 0,

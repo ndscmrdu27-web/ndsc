@@ -1,5 +1,8 @@
 import { MISSING_BACKEND_CONFIG_MESSAGE, supabase } from '../lib/supabaseClient';
-import { uploadImageDataUrlIfNeeded } from '../lib/storageUpload';
+import {
+  uploadImageDataUrlIfNeeded,
+  uploadImageFileToStorage,
+} from '../lib/storageUpload';
 import { publishSyncTopic } from '../lib/syncBus';
 import type { PublishStatus } from '../types/community';
 
@@ -16,10 +19,19 @@ export interface AlbumPhotoRecord {
 
 export interface AlbumPhotoInput {
   imageUrl: string;
+  file?: File;
   caption: string;
   eventTag: string;
   status: PublishStatus;
   displayOrder?: number;
+}
+
+export interface AlbumEventCollection {
+  eventName: string;
+  slug: string;
+  coverUrl: string;
+  photoCount: number;
+  photos: AlbumPhotoRecord[];
 }
 
 interface ListResult<T> {
@@ -35,6 +47,43 @@ interface ActionResult<T = undefined> {
   message?: string;
 }
 
+export function slugifyAlbumEvent(eventName: string): string {
+  return (
+    eventName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'event'
+  );
+}
+
+export function groupAlbumPhotosByEvent(
+  photos: AlbumPhotoRecord[]
+): AlbumEventCollection[] {
+  const bySlug = new Map<string, AlbumEventCollection>();
+
+  for (const photo of photos) {
+    const cleanName = photo.eventTag.trim();
+    if (!cleanName) continue;
+    const slug = slugifyAlbumEvent(cleanName);
+    const existing = bySlug.get(slug);
+    if (existing) {
+      existing.photos.push(photo);
+      existing.photoCount += 1;
+    } else {
+      bySlug.set(slug, {
+        eventName: cleanName,
+        slug,
+        coverUrl: photo.imageUrl,
+        photoCount: 1,
+        photos: [photo],
+      });
+    }
+  }
+
+  return Array.from(bySlug.values());
+}
+
 function mapRow(row: Record<string, unknown>): AlbumPhotoRecord {
   return {
     id: String(row.id),
@@ -46,6 +95,16 @@ function mapRow(row: Record<string, unknown>): AlbumPhotoRecord {
     createdAt: String(row.created_at ?? ''),
     updatedAt: row.updated_at ? String(row.updated_at) : undefined,
   };
+}
+
+async function resolveAlbumImageUpload(
+  input: Pick<AlbumPhotoInput, 'imageUrl' | 'file'>,
+  slugHint: string
+): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  if (input.file) {
+    return uploadImageFileToStorage(input.file, 'album', slugHint);
+  }
+  return uploadImageDataUrlIfNeeded(input.imageUrl.trim(), 'album', slugHint);
 }
 
 export const albumService = {
@@ -98,13 +157,12 @@ export const albumService = {
     }
 
     const cleanUrl = input.imageUrl.trim();
-    if (!cleanUrl) {
+    if (!cleanUrl && !input.file) {
       return { ok: false, error: 'Please select or provide a photo.' };
     }
 
-    const uploaded = await uploadImageDataUrlIfNeeded(
-      cleanUrl,
-      'album',
+    const uploaded = await resolveAlbumImageUpload(
+      input,
       input.eventTag || input.caption || 'album-photo'
     );
     if (!uploaded.ok) {
@@ -157,9 +215,8 @@ export const albumService = {
 
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i];
-      const uploaded = await uploadImageDataUrlIfNeeded(
-        item.imageUrl.trim(),
-        'album',
+      const uploaded = await resolveAlbumImageUpload(
+        item,
         `${item.eventTag || item.caption || 'album'}-${i + 1}`
       );
       if (!uploaded.ok) {
@@ -201,13 +258,12 @@ export const albumService = {
     }
 
     const cleanUrl = input.imageUrl.trim();
-    if (!cleanUrl) {
+    if (!cleanUrl && !input.file) {
       return { ok: false, error: 'Photo URL or uploaded image is required.' };
     }
 
-    const uploaded = await uploadImageDataUrlIfNeeded(
-      cleanUrl,
-      'album',
+    const uploaded = await resolveAlbumImageUpload(
+      input,
       input.eventTag || input.caption || 'album-photo'
     );
     if (!uploaded.ok) {

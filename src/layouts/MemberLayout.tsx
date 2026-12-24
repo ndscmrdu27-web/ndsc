@@ -152,9 +152,19 @@ export function MemberLayout() {
           </div>
 
           <div className="ndsc-portal-topbar__user">
+            {user?.role === 'admin' && (
+              <Button
+                to="/admin"
+                variant="secondary"
+                size="sm"
+                icon={<ShieldCheck size={14} />}
+              >
+                Admin Portal
+              </Button>
+            )}
             <ThemeToggle />
             <span>{user?.fullName || user?.email}</span>
-            <span className="ndsc-badge">Member</span>
+            <span className="ndsc-badge">{user?.role === 'admin' ? 'Admin' : 'Member'}</span>
           </div>
         </header>
 

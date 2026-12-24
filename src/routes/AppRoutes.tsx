@@ -10,6 +10,7 @@ import { AboutPage } from '../pages/About/AboutPage';
 import { EventsPage } from '../pages/Events/EventsPage';
 import { WorkshopsPage } from '../pages/Workshops/WorkshopsPage';
 import { AlbumPage } from '../pages/Album/AlbumPage';
+import { AlbumEventPage } from '../pages/Album/AlbumEventPage';
 import { TeamPage } from '../pages/Team/TeamPage';
 import { MemberPublicPortfolioPage } from '../pages/Team/MemberPublicPortfolioPage';
 import { ContactPage } from '../pages/Contact/ContactPage';
@@ -72,6 +73,7 @@ export function AppRoutes() {
           <Route path="/events" element={<EventsPage />} />
           <Route path="/workshops" element={<WorkshopsPage />} />
           <Route path="/album" element={<AlbumPage />} />
+          <Route path="/album/:eventSlug" element={<AlbumEventPage />} />
           <Route path="/team" element={<TeamPage />} />
           <Route path="/team/:memberId" element={<MemberPublicPortfolioPage />} />
           <Route path="/contact" element={<ContactPage />} />

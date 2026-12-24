@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import {
   CheckCircle2,
   EyeOff,
+  FolderPlus,
   Images,
   Pencil,
   Plus,
@@ -10,27 +11,31 @@ import {
   Upload,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { readImageFileAsDataUrl } from '../../lib/storageUpload';
 import { subscribeSyncTopics } from '../../lib/syncBus';
 import {
   albumService,
   type AlbumPhotoRecord,
 } from '../../services/albumService';
+import { eventsService } from '../../services/eventsService';
 import type { PublishStatus } from '../../types/community';
 import { Button } from '../../components/Buttons/Button';
 import { Card } from '../../components/Cards/Card';
 import { EmptyState, LoadingState } from '../../components/Shared/StatusStates';
 
 interface DraftUploadItem {
-  imageUrl: string;
+  previewUrl: string;
+  file: File;
   fileName: string;
   caption: string;
 }
+
+type UploadTargetMode = 'event' | 'general';
 
 export function AdminAlbumPage() {
   const { isBackendConfigured, missingConfigMessage } = useAuth();
 
   const [photos, setPhotos] = useState<AlbumPhotoRecord[]>([]);
+  const [knownEventNames, setKnownEventNames] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -39,17 +44,36 @@ export function AdminAlbumPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  // Shared metadata for upload / edit
+  // Event Album option vs general photo upload
+  const [uploadMode, setUploadMode] = useState<UploadTargetMode>('event');
   const [eventTag, setEventTag] = useState('');
   const [status, setStatus] = useState<PublishStatus>('published');
   const [displayOrder, setDisplayOrder] = useState(0);
 
   // Single edit / URL mode
   const [singleUrl, setSingleUrl] = useState('');
+  const [singleFile, setSingleFile] = useState<File | null>(null);
   const [singleCaption, setSingleCaption] = useState('');
 
   // Multi-file dump queue (when adding new photos)
   const [queuedFiles, setQueuedFiles] = useState<DraftUploadItem[]>([]);
+  const objectUrlsRef = useRef<Set<string>>(new Set());
+
+  const revokeUrl = (url: string) => {
+    if (url.startsWith('blob:') && objectUrlsRef.current.has(url)) {
+      URL.revokeObjectURL(url);
+      objectUrlsRef.current.delete(url);
+    }
+  };
+
+  const revokeAllObjectUrls = useCallback(() => {
+    for (const url of objectUrlsRef.current) {
+      URL.revokeObjectURL(url);
+    }
+    objectUrlsRef.current.clear();
+  }, []);
+
+  useEffect(() => revokeAllObjectUrls, [revokeAllObjectUrls]);
 
   const loadPhotos = useCallback(async () => {
     if (!isBackendConfigured) {
@@ -58,38 +82,63 @@ export function AdminAlbumPage() {
     }
     setLoading(true);
     setError('');
-    const res = await albumService.listAllPhotosAdmin();
-    if (!res.ok) {
-      setError(res.error ?? 'Failed to load album photos.');
+    const [albumRes, eventsRes] = await Promise.all([
+      albumService.listAllPhotosAdmin(),
+      eventsService.listAllEventsAdmin(),
+    ]);
+    if (!albumRes.ok) {
+      setError(albumRes.error ?? 'Failed to load album photos.');
     } else {
-      setPhotos(res.items);
+      setPhotos(albumRes.items);
     }
+    const eventTitles = eventsRes.ok
+      ? eventsRes.items.map((ev) => ev.title.trim()).filter(Boolean)
+      : [];
+    const albumEventTags = albumRes.ok
+      ? albumRes.items.map((p) => p.eventTag.trim()).filter(Boolean)
+      : [];
+    setKnownEventNames(Array.from(new Set([...albumEventTags, ...eventTitles])));
     setLoading(false);
   }, [isBackendConfigured]);
 
   useEffect(() => {
     void loadPhotos();
     return subscribeSyncTopics(
-      ['album', 'all'],
+      ['album', 'events', 'all'],
       () => {
         void loadPhotos();
       },
-      ['album_photos']
+      ['album_photos', 'events']
     );
   }, [loadPhotos]);
 
+  const existingAlbumEvents = useMemo(
+    () =>
+      Array.from(
+        new Set(photos.map((p) => p.eventTag.trim()).filter(Boolean))
+      ),
+    [photos]
+  );
+
   const resetForm = () => {
+    revokeAllObjectUrls();
     setEditingId(null);
+    setUploadMode('event');
     setEventTag('');
     setStatus('published');
     setDisplayOrder(0);
     setSingleUrl('');
+    setSingleFile(null);
     setSingleCaption('');
     setQueuedFiles([]);
   };
 
-  const startCreate = () => {
+  const startCreate = (presetEventName?: string) => {
     resetForm();
+    if (presetEventName) {
+      setUploadMode('event');
+      setEventTag(presetEventName);
+    }
     setDisplayOrder(photos.length + 1);
     setShowForm(true);
     setError('');
@@ -97,11 +146,15 @@ export function AdminAlbumPage() {
   };
 
   const startEdit = (photo: AlbumPhotoRecord) => {
+    revokeAllObjectUrls();
     setEditingId(photo.id);
+    const hasEvent = Boolean(photo.eventTag.trim());
+    setUploadMode(hasEvent ? 'event' : 'general');
     setEventTag(photo.eventTag);
     setStatus(photo.status);
     setDisplayOrder(photo.displayOrder);
     setSingleUrl(photo.imageUrl);
+    setSingleFile(null);
     setSingleCaption(photo.caption);
     setQueuedFiles([]);
     setShowForm(true);
@@ -109,36 +162,39 @@ export function AdminAlbumPage() {
     setFeedback('');
   };
 
-  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
     setError('');
 
-    if (editingId) {
-      const res = await readImageFileAsDataUrl(files[0]);
-      if (!res.ok) {
-        setError(res.error);
-        return;
-      }
-      setSingleUrl(res.dataUrl);
+    const invalid = files.find((f) => !f.type.startsWith('image/'));
+    if (invalid) {
+      setError(`"${invalid.name}" is not a valid image file (PNG, JPG, WebP).`);
       e.target.value = '';
       return;
     }
 
-    const loaded: DraftUploadItem[] = [];
-    for (const file of files) {
-      const res = await readImageFileAsDataUrl(file);
-      if (!res.ok) {
-        setError(res.error);
-        e.target.value = '';
-        return;
-      }
-      loaded.push({
-        imageUrl: res.dataUrl,
+    if (editingId) {
+      const file = files[0];
+      revokeUrl(singleUrl);
+      const previewUrl = URL.createObjectURL(file);
+      objectUrlsRef.current.add(previewUrl);
+      setSingleFile(file);
+      setSingleUrl(previewUrl);
+      e.target.value = '';
+      return;
+    }
+
+    const loaded: DraftUploadItem[] = files.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      objectUrlsRef.current.add(previewUrl);
+      return {
+        previewUrl,
+        file,
         fileName: file.name,
         caption: singleCaption,
-      });
-    }
+      };
+    });
     setQueuedFiles((prev) => [...prev, ...loaded]);
     e.target.value = '';
   };
@@ -153,12 +209,19 @@ export function AdminAlbumPage() {
       return;
     }
 
+    const resolvedEventTag = uploadMode === 'event' ? eventTag.trim() : '';
+    if (uploadMode === 'event' && !resolvedEventTag) {
+      setError('Please enter or choose an Event Name for this Event Album card.');
+      return;
+    }
+
     setSaving(true);
     if (editingId) {
       const res = await albumService.updatePhoto(editingId, {
-        imageUrl: singleUrl,
+        imageUrl: singleFile ? '' : singleUrl,
+        file: singleFile ?? undefined,
         caption: singleCaption,
-        eventTag,
+        eventTag: resolvedEventTag,
         status,
         displayOrder,
       });
@@ -170,9 +233,10 @@ export function AdminAlbumPage() {
       setFeedback(res.message ?? 'Album photo updated.');
     } else if (queuedFiles.length > 0) {
       const batch = queuedFiles.map((q, idx) => ({
-        imageUrl: q.imageUrl,
+        imageUrl: '',
+        file: q.file,
         caption: q.caption.trim() || singleCaption.trim(),
-        eventTag,
+        eventTag: resolvedEventTag,
         status,
         displayOrder: displayOrder + idx,
       }));
@@ -182,17 +246,22 @@ export function AdminAlbumPage() {
         setError(res.error ?? 'Failed to upload photos.');
         return;
       }
-      setFeedback(res.message ?? 'Photos uploaded.');
+      setFeedback(
+        resolvedEventTag
+          ? `${res.message ?? 'Photos uploaded.'} Separate Event Album card "${resolvedEventTag}" updated on the Album page.`
+          : res.message ?? 'Photos uploaded.'
+      );
     } else {
-      if (!singleUrl.trim()) {
+      if (!singleUrl.trim() && !singleFile) {
         setSaving(false);
         setError('Please upload one or more images or enter an image URL.');
         return;
       }
       const res = await albumService.createPhoto({
-        imageUrl: singleUrl,
+        imageUrl: singleFile ? '' : singleUrl,
+        file: singleFile ?? undefined,
         caption: singleCaption,
-        eventTag,
+        eventTag: resolvedEventTag,
         status,
         displayOrder,
       });
@@ -201,7 +270,11 @@ export function AdminAlbumPage() {
         setError(res.error ?? 'Failed to save photo.');
         return;
       }
-      setFeedback(res.message ?? 'Photo added to album.');
+      setFeedback(
+        resolvedEventTag
+          ? `${res.message ?? 'Photo added.'} Event Album card "${resolvedEventTag}" updated on the Album page.`
+          : res.message ?? 'Photo added to album.'
+      );
     }
 
     setShowForm(false);
@@ -248,8 +321,8 @@ export function AdminAlbumPage() {
           <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--admin-text-primary)' }}>
             Album Management
           </h1>
-          <p style={{ color: 'var(--admin-text-secondary)', marginTop: '0.25rem', maxWidth: 680 }}>
-            Upload event and community photos with captions for visitors on the public Album page.
+          <p style={{ color: 'var(--admin-text-secondary)', marginTop: '0.25rem', maxWidth: 720 }}>
+            Upload unlimited-size photos to the scrollable Album carousel or create a dedicated Event Album card that opens all photos of that event in a 5×5 grid.
           </p>
         </div>
 
@@ -257,7 +330,7 @@ export function AdminAlbumPage() {
           size="sm"
           variant="primary"
           icon={<Plus size={15} />}
-          onClick={startCreate}
+          onClick={() => startCreate()}
           disabled={!isBackendConfigured}
         >
           Upload Photo(s)
@@ -273,6 +346,34 @@ export function AdminAlbumPage() {
       {error && <div className="ndsc-alert ndsc-alert--error">{error}</div>}
       {feedback && <div className="ndsc-alert ndsc-alert--success">{feedback}</div>}
 
+      {existingAlbumEvents.length > 0 && !showForm && (
+        <Card interactive={false}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+            <div>
+              <h2 className="ndsc-card__title" style={{ marginBottom: '0.15rem' }}>
+                Active Event Album Cards ({existingAlbumEvents.length})
+              </h2>
+              <p className="ndsc-card__body" style={{ fontSize: '0.88rem' }}>
+                Click an event below to upload more photos directly into its 5×5 event gallery.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+              {existingAlbumEvents.map((evName) => (
+                <Button
+                  key={evName}
+                  size="sm"
+                  variant="secondary"
+                  icon={<FolderPlus size={14} />}
+                  onClick={() => startCreate(evName)}
+                >
+                  + {evName}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </Card>
+      )}
+
       {showForm && (
         <Card interactive={false}>
           <h2 className="ndsc-card__title">
@@ -282,19 +383,58 @@ export function AdminAlbumPage() {
             onSubmit={handleSave}
             style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}
           >
+            {/* Destination Mode Option: Event Card vs General Gallery */}
+            <div className="ndsc-field">
+              <span className="ndsc-field__label">Album Destination</span>
+              <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={uploadMode === 'event' ? 'primary' : 'secondary'}
+                  icon={<FolderPlus size={14} />}
+                  onClick={() => setUploadMode('event')}
+                >
+                  Create / Add to Event Card (5×5 Gallery)
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={uploadMode === 'general' ? 'primary' : 'secondary'}
+                  icon={<Images size={14} />}
+                  onClick={() => setUploadMode('general')}
+                >
+                  General Album Carousel Only
+                </Button>
+              </div>
+              <span style={{ fontSize: '0.8rem', color: 'var(--admin-text-secondary)' }}>
+                {uploadMode === 'event'
+                  ? 'Creates a separate Event Card with the Event Name on the Album page. Clicking that card opens its photos in 5×5 format.'
+                  : 'Adds photos directly to the scrollable Album carousel without a separate event card.'}
+              </span>
+            </div>
+
             <div className="ndsc-grid ndsc-grid--2">
-              <label className="ndsc-field">
-                <span className="ndsc-field__label">
-                  Event / Occasion Tag (Optional)
-                </span>
-                <input
-                  type="text"
-                  className="ndsc-input"
-                  value={eventTag}
-                  onChange={(e) => setEventTag(e.target.value)}
-                  placeholder="e.g. Data Science Summit 2026"
-                />
-              </label>
+              {uploadMode === 'event' && (
+                <label className="ndsc-field">
+                  <span className="ndsc-field__label">
+                    Event Name (Creates Separate Event Card) *
+                  </span>
+                  <input
+                    type="text"
+                    list="ndsc-album-event-names"
+                    className="ndsc-input"
+                    value={eventTag}
+                    onChange={(e) => setEventTag(e.target.value)}
+                    placeholder="e.g. Data Science Summit 2026"
+                    required
+                  />
+                  <datalist id="ndsc-album-event-names">
+                    {knownEventNames.map((name) => (
+                      <option key={name} value={name} />
+                    ))}
+                  </datalist>
+                </label>
+              )}
 
               <div className="ndsc-grid ndsc-grid--2">
                 <label className="ndsc-field">
@@ -326,8 +466,8 @@ export function AdminAlbumPage() {
             <div className="ndsc-field">
               <span className="ndsc-field__label">
                 {editingId
-                  ? 'Replace Photo (Upload or URL)'
-                  : 'Select Photos to Upload (Single or Multiple) or Paste URL'}
+                  ? 'Replace Photo (Any File Size or URL)'
+                  : 'Select Photos to Upload (Single or Multiple, Any File Size) or Paste URL'}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                 <label
@@ -343,14 +483,17 @@ export function AdminAlbumPage() {
                   type="file"
                   accept="image/*"
                   multiple={!editingId}
-                  onChange={(e) => void handleFileChange(e)}
+                  onChange={handleFileChange}
                   style={{ display: 'none' }}
                 />
                 {queuedFiles.length > 0 && (
                   <Button
                     size="sm"
                     variant="secondary"
-                    onClick={() => setQueuedFiles([])}
+                    onClick={() => {
+                      revokeAllObjectUrls();
+                      setQueuedFiles([]);
+                    }}
                   >
                     Clear Selected ({queuedFiles.length})
                   </Button>
@@ -361,8 +504,11 @@ export function AdminAlbumPage() {
                 <input
                   type="url"
                   className="ndsc-input"
-                  value={singleUrl}
-                  onChange={(e) => setSingleUrl(e.target.value)}
+                  value={singleFile ? '' : singleUrl}
+                  onChange={(e) => {
+                    setSingleFile(null);
+                    setSingleUrl(e.target.value);
+                  }}
                   placeholder="https://... (optional if uploading files above)"
                   style={{ marginTop: '0.45rem' }}
                 />
@@ -384,7 +530,7 @@ export function AdminAlbumPage() {
                     }}
                   >
                     <img
-                      src={item.imageUrl}
+                      src={item.previewUrl}
                       alt={item.fileName}
                       style={{
                         width: '100%',
@@ -410,11 +556,12 @@ export function AdminAlbumPage() {
                       size="sm"
                       variant="secondary"
                       icon={<Trash2 size={13} />}
-                      onClick={() =>
+                      onClick={() => {
+                        revokeUrl(item.previewUrl);
                         setQueuedFiles((prev) =>
                           prev.filter((_, i) => i !== idx)
-                        )
-                      }
+                        );
+                      }}
                     >
                       Remove
                     </Button>
@@ -439,7 +586,7 @@ export function AdminAlbumPage() {
                 )}
 
                 <label className="ndsc-field">
-                  <span className="ndsc-field__label">Caption</span>
+                  <span className="ndsc-field__label">Caption (Optional)</span>
                   <textarea
                     rows={2}
                     className="ndsc-textarea"
@@ -481,7 +628,7 @@ export function AdminAlbumPage() {
         <EmptyState
           icon={<Images size={22} />}
           title="No album photos yet"
-          description="Click Upload Photo(s) above to dump event photos and add captions."
+          description="Click Upload Photo(s) above to create Event Album cards and add community photos."
         />
       ) : (
         <div className="ndsc-grid ndsc-grid--3">
