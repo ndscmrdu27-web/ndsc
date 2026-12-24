@@ -29,8 +29,6 @@ interface DraftUploadItem {
   caption: string;
 }
 
-type UploadTargetMode = 'event' | 'general';
-
 export function AdminAlbumPage() {
   const { isBackendConfigured, missingConfigMessage } = useAuth();
 
@@ -44,8 +42,6 @@ export function AdminAlbumPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  // Event Album option vs general photo upload
-  const [uploadMode, setUploadMode] = useState<UploadTargetMode>('event');
   const [eventTag, setEventTag] = useState('');
   const [status, setStatus] = useState<PublishStatus>('published');
   const [displayOrder, setDisplayOrder] = useState(0);
@@ -123,7 +119,6 @@ export function AdminAlbumPage() {
   const resetForm = () => {
     revokeAllObjectUrls();
     setEditingId(null);
-    setUploadMode('event');
     setEventTag('');
     setStatus('published');
     setDisplayOrder(0);
@@ -136,7 +131,6 @@ export function AdminAlbumPage() {
   const startCreate = (presetEventName?: string) => {
     resetForm();
     if (presetEventName) {
-      setUploadMode('event');
       setEventTag(presetEventName);
     }
     setDisplayOrder(photos.length + 1);
@@ -148,8 +142,6 @@ export function AdminAlbumPage() {
   const startEdit = (photo: AlbumPhotoRecord) => {
     revokeAllObjectUrls();
     setEditingId(photo.id);
-    const hasEvent = Boolean(photo.eventTag.trim());
-    setUploadMode(hasEvent ? 'event' : 'general');
     setEventTag(photo.eventTag);
     setStatus(photo.status);
     setDisplayOrder(photo.displayOrder);
@@ -209,8 +201,8 @@ export function AdminAlbumPage() {
       return;
     }
 
-    const resolvedEventTag = uploadMode === 'event' ? eventTag.trim() : '';
-    if (uploadMode === 'event' && !resolvedEventTag) {
+    const resolvedEventTag = eventTag.trim();
+    if (!resolvedEventTag) {
       setError('Please enter or choose an Event Name for this Event Album card.');
       return;
     }
@@ -322,7 +314,7 @@ export function AdminAlbumPage() {
             Album Management
           </h1>
           <p style={{ color: 'var(--admin-text-secondary)', marginTop: '0.25rem', maxWidth: 720 }}>
-            Upload unlimited-size photos to the scrollable Album carousel or create a dedicated Event Album card that opens all photos of that event in a 5×5 grid.
+            Upload unlimited-size event photos. Each Event Name creates a separate Event Album card on the public Album page that opens its photos in a 5×5 grid.
           </p>
         </div>
 
@@ -383,58 +375,26 @@ export function AdminAlbumPage() {
             onSubmit={handleSave}
             style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}
           >
-            {/* Destination Mode Option: Event Card vs General Gallery */}
-            <div className="ndsc-field">
-              <span className="ndsc-field__label">Album Destination</span>
-              <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={uploadMode === 'event' ? 'primary' : 'secondary'}
-                  icon={<FolderPlus size={14} />}
-                  onClick={() => setUploadMode('event')}
-                >
-                  Create / Add to Event Card (5×5 Gallery)
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={uploadMode === 'general' ? 'primary' : 'secondary'}
-                  icon={<Images size={14} />}
-                  onClick={() => setUploadMode('general')}
-                >
-                  General Album Carousel Only
-                </Button>
-              </div>
-              <span style={{ fontSize: '0.8rem', color: 'var(--admin-text-secondary)' }}>
-                {uploadMode === 'event'
-                  ? 'Creates a separate Event Card with the Event Name on the Album page. Clicking that card opens its photos in 5×5 format.'
-                  : 'Adds photos directly to the scrollable Album carousel without a separate event card.'}
-              </span>
-            </div>
-
             <div className="ndsc-grid ndsc-grid--2">
-              {uploadMode === 'event' && (
-                <label className="ndsc-field">
-                  <span className="ndsc-field__label">
-                    Event Name (Creates Separate Event Card) *
-                  </span>
-                  <input
-                    type="text"
-                    list="ndsc-album-event-names"
-                    className="ndsc-input"
-                    value={eventTag}
-                    onChange={(e) => setEventTag(e.target.value)}
-                    placeholder="e.g. Data Science Summit 2026"
-                    required
-                  />
-                  <datalist id="ndsc-album-event-names">
-                    {knownEventNames.map((name) => (
-                      <option key={name} value={name} />
-                    ))}
-                  </datalist>
-                </label>
-              )}
+              <label className="ndsc-field">
+                <span className="ndsc-field__label">
+                  Event Name (Creates Separate Event Card) *
+                </span>
+                <input
+                  type="text"
+                  list="ndsc-album-event-names"
+                  className="ndsc-input"
+                  value={eventTag}
+                  onChange={(e) => setEventTag(e.target.value)}
+                  placeholder="e.g. Data Science Summit 2026"
+                  required
+                />
+                <datalist id="ndsc-album-event-names">
+                  {knownEventNames.map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
+              </label>
 
               <div className="ndsc-grid ndsc-grid--2">
                 <label className="ndsc-field">

@@ -9,8 +9,6 @@ import {
   type AlbumEventCollection,
   type AlbumPhotoRecord,
 } from '../../services/albumService';
-import { Button } from '../../components/Buttons/Button';
-import { Modal } from '../../components/Shared/Modal';
 import { PageHeader } from '../../components/Shared/PageHeader';
 import { SectionContainer } from '../../components/Shared/SectionContainer';
 import { EmptyState, ErrorState, LoadingState } from '../../components/Shared/StatusStates';
@@ -27,7 +25,6 @@ function chunkIntoSlides<T>(items: T[], perSlide = 3): T[][] {
 interface CarouselShellProps<T> {
   title: string;
   subtitle: string;
-  tinted?: boolean;
   items: T[];
   renderItem: (item: T, absoluteIndex: number, guardClick: () => boolean) => ReactNode;
   ariaPrefix: string;
@@ -36,7 +33,6 @@ interface CarouselShellProps<T> {
 function AlbumCarouselSection<T>({
   title,
   subtitle,
-  tinted = false,
   items,
   renderItem,
   ariaPrefix,
@@ -107,7 +103,6 @@ function AlbumCarouselSection<T>({
     <SectionContainer
       title={title}
       subtitle={subtitle}
-      tinted={tinted}
       action={
         slides.length > 0 ? (
           <div className="ndsc-album-scroll-controls">
@@ -173,14 +168,13 @@ export function AlbumPage() {
   const [photos, setPhotos] = useState<AlbumPhotoRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError('');
     const res = await albumService.listPublishedPhotos();
     if (!res.ok) {
-      setLoadError(res.error ?? 'Failed to load album photos.');
+      setLoadError(res.error ?? 'Failed to load event albums.');
     } else {
       setPhotos(res.items);
     }
@@ -203,208 +197,78 @@ export function AlbumPage() {
     [photos]
   );
 
-  const activePhoto =
-    activeIndex !== null && photos[activeIndex] ? photos[activeIndex] : null;
-
-  useEffect(() => {
-    if (activeIndex === null || photos.length === 0) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') {
-        setActiveIndex((prev) =>
-          prev === null ? null : (prev + 1) % photos.length
-        );
-      } else if (e.key === 'ArrowLeft') {
-        setActiveIndex((prev) =>
-          prev === null ? null : (prev - 1 + photos.length) % photos.length
-        );
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [activeIndex, photos.length]);
-
   return (
     <>
       <PageHeader title="ALBUM" centered />
 
       {loading ? (
-        <SectionContainer title="Community Album">
-          <LoadingState label="Loading album photos..." />
+        <SectionContainer title="Event Albums">
+          <LoadingState label="Loading event albums..." />
         </SectionContainer>
       ) : loadError ? (
-        <SectionContainer title="Community Album">
+        <SectionContainer title="Event Albums">
           <ErrorState description={loadError} />
         </SectionContainer>
-      ) : photos.length === 0 ? (
-        <SectionContainer title="Community Album">
+      ) : eventCollections.length === 0 ? (
+        <SectionContainer title="Event Albums">
           <EmptyState
             icon={<Images size={24} />}
-            title="No Photos Yet"
-            description="Event, workshop, and community memories uploaded by NDSC admins will appear here."
+            title="No Event Albums Yet"
+            description="Event albums uploaded by NDSC admins will appear here."
           />
         </SectionContainer>
       ) : (
-        <>
-          {eventCollections.length > 0 && (
-            <AlbumCarouselSection
-              title="Event Albums"
-              subtitle="Click any event card to explore all photos from that event in a 5×5 gallery."
-              items={eventCollections}
-              ariaPrefix="event albums"
-              renderItem={(collection, _, guardClick) => (
-                <article
-                  key={collection.slug}
-                  className="ndsc-album-card ndsc-album-card--event"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Open ${collection.eventName} event gallery (${collection.photoCount} photos)`}
-                  onClick={() => {
-                    if (guardClick()) return;
-                    navigate(`/album/${collection.slug}`);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      navigate(`/album/${collection.slug}`);
-                    }
-                  }}
-                >
-                  <div className="ndsc-album-card__media">
-                    <img
-                      src={collection.coverUrl}
-                      alt={collection.eventName}
-                      className="ndsc-album-card__img"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="ndsc-album-card__body">
-                    <div className="ndsc-album-card__meta">
-                      <span className="ndsc-badge">
-                        <FolderOpen size={12} aria-hidden="true" />
-                        <span>
-                          {collection.photoCount}{' '}
-                          {collection.photoCount === 1 ? 'Photo' : 'Photos'}
-                        </span>
-                      </span>
-                    </div>
-                    <h3 className="ndsc-album-card__title">{collection.eventName}</h3>
-                    <span className="ndsc-album-card__cta">
-                      <span>View 5×5 Event Gallery</span>
-                      <ArrowRight size={14} aria-hidden="true" />
+        <AlbumCarouselSection
+          title="Event Albums"
+          subtitle="Click any event card to explore all photos from that event in a 5×5 gallery."
+          items={eventCollections}
+          ariaPrefix="event albums"
+          renderItem={(collection, _, guardClick) => (
+            <article
+              key={collection.slug}
+              className="ndsc-album-card ndsc-album-card--event"
+              role="button"
+              tabIndex={0}
+              aria-label={`Open ${collection.eventName} event gallery (${collection.photoCount} photos)`}
+              onClick={() => {
+                if (guardClick()) return;
+                navigate(`/album/${collection.slug}`);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  navigate(`/album/${collection.slug}`);
+                }
+              }}
+            >
+              <div className="ndsc-album-card__media">
+                <img
+                  src={collection.coverUrl}
+                  alt={collection.eventName}
+                  className="ndsc-album-card__img"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ndsc-album-card__body">
+                <div className="ndsc-album-card__meta">
+                  <span className="ndsc-badge">
+                    <FolderOpen size={12} aria-hidden="true" />
+                    <span>
+                      {collection.photoCount}{' '}
+                      {collection.photoCount === 1 ? 'Photo' : 'Photos'}
                     </span>
-                  </div>
-                </article>
-              )}
-            />
+                  </span>
+                </div>
+                <h3 className="ndsc-album-card__title">{collection.eventName}</h3>
+                <span className="ndsc-album-card__cta">
+                  <span>View 5×5 Event Gallery</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </span>
+              </div>
+            </article>
           )}
-
-          <AlbumCarouselSection
-            title="Community Photos"
-            subtitle="Moments captured across NDSC workshops, technical sessions, and community gatherings."
-            tinted={eventCollections.length > 0}
-            items={photos}
-            ariaPrefix="community photos"
-            renderItem={(photo, absIdx, guardClick) => (
-              <article
-                key={photo.id}
-                className="ndsc-album-card"
-                role="button"
-                tabIndex={0}
-                aria-label={photo.caption || photo.eventTag || 'View full-size album photo'}
-                onClick={() => {
-                  if (guardClick()) return;
-                  setActiveIndex(absIdx);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveIndex(absIdx);
-                  }
-                }}
-              >
-                <div className="ndsc-album-card__media">
-                  <img
-                    src={photo.imageUrl}
-                    alt={photo.caption || photo.eventTag || 'NDSC Album Photo'}
-                    className="ndsc-album-card__img"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="ndsc-album-card__body">
-                  {photo.eventTag && (
-                    <span className="ndsc-badge" style={{ alignSelf: 'flex-start' }}>
-                      {photo.eventTag}
-                    </span>
-                  )}
-                  <p className="ndsc-album-card__caption">
-                    {photo.caption || 'NDSC Community Moment'}
-                  </p>
-                </div>
-              </article>
-            )}
-          />
-        </>
+        />
       )}
-
-      <Modal
-        open={Boolean(activePhoto)}
-        onClose={() => setActiveIndex(null)}
-        title={activePhoto?.eventTag || 'Album Photo'}
-      >
-        {activePhoto && (
-          <div className="ndsc-album-lightbox">
-            <div className="ndsc-album-lightbox__stage">
-              <img
-                src={activePhoto.imageUrl}
-                alt={activePhoto.caption || activePhoto.eventTag || 'NDSC Album Photo'}
-                className="ndsc-album-lightbox__img"
-              />
-            </div>
-
-            {activePhoto.caption && (
-              <p style={{ color: 'var(--text-primary)', lineHeight: 1.55, fontSize: '1rem' }}>
-                {activePhoto.caption}
-              </p>
-            )}
-
-            <div className="ndsc-album-lightbox__nav">
-              <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                {(activeIndex ?? 0) + 1} of {photos.length}
-              </span>
-              {photos.length > 1 && (
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    icon={<ChevronLeft size={15} />}
-                    onClick={() =>
-                      setActiveIndex((prev) =>
-                        prev === null
-                          ? null
-                          : (prev - 1 + photos.length) % photos.length
-                      )
-                    }
-                  >
-                    Prev
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    iconRight={<ChevronRight size={15} />}
-                    onClick={() =>
-                      setActiveIndex((prev) =>
-                        prev === null ? null : (prev + 1) % photos.length
-                      )
-                    }
-                  >
-                    Next
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </Modal>
     </>
   );
 }
